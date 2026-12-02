@@ -22,6 +22,48 @@ export const IS_TOUCH = URLP.get('touch') === '1' || matchMedia('(pointer: coars
 export const QUALITY = URLP.get('q') || (IS_TOUCH ? 'low' : 'high'); // 'low' | 'high'
 export const HIGH = QUALITY === 'high';
 
+// ---------- 手机省显存：贴图上传前统一缩小 ----------
+// iPhone Safari 单页内存超限会被系统直接杀掉（“重复出现问题”）。图片贴图最长边限 TEX_CAP，
+// 程序画的 canvas 贴图（文字、标牌）限 2×TEX_CAP 保证字清楚。?texcap=0 关闭、?texcap=1024 调整。
+export const TEX_CAP = +(URLP.get('texcap') ?? (HIGH ? 0 : 512));
+if (TEX_CAP > 0) {
+  const desc = Object.getOwnPropertyDescriptor(THREE.Texture.prototype, 'needsUpdate');
+  const recs = new WeakMap(); // source -> { orig: 原 canvas（之后可能会重画）| null, cap }
+  const capTex = (t) => {
+    const src = t.source; if (!src) return;
+    let rec = recs.get(src);
+    const img = rec ? rec.orig : src.data;
+    if (!img || typeof img.width !== 'number' || img.data) return; // DataTexture 等跳过
+    const isCanvas = typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement;
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if (!w || !h) return;
+    // 法线 / 粗糙度 / 金属度这类细节图再减半（手机小屏看不出来）
+    const detail = !isCanvas && /nor|rough|metal|_arm|_ao\b|specular/i.test(img.currentSrc || img.src || '');
+    const cap = isCanvas ? TEX_CAP * 2 : detail ? TEX_CAP / 2 : TEX_CAP;
+    if (!rec && Math.max(w, h) <= cap) return;
+    if (rec && !rec.orig) return; // 图片已缩过，不会再变
+    const k = cap / Math.max(w, h), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+    const small = rec ? src.data : document.createElement('canvas');
+    small.width = cw; small.height = ch;
+    small.getContext('2d').drawImage(img, 0, 0, cw, ch);
+    if (!rec) {
+      recs.set(src, { orig: isCanvas ? img : null });
+      if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) img.close();
+      src.data = small;
+    }
+  };
+  Object.defineProperty(THREE.Texture.prototype, 'needsUpdate', {
+    configurable: true,
+    get: desc.get,
+    set(v) {
+      if (v === true && !this.isDataTexture && !this.isCompressedTexture && !this.isVideoTexture && !this.isCubeTexture && !this.isData3DTexture && !this.isDataArrayTexture && !this.isFramebufferTexture) {
+        try { capTex(this); } catch (e) { /* 缩不了就用原图 */ }
+      }
+      desc.set.call(this, v);
+    },
+  });
+}
+
 // ---------- 渲染器 ----------
 export const renderer = new THREE.WebGLRenderer({ antialias: HIGH, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, HIGH ? 2 : 1.25));
