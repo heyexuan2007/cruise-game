@@ -199,6 +199,7 @@ async function prewarm() {
     await yieldUI();
   }
   // 4) 夜晚也预热一遍：切夜景会换环境贴图、开夜灯，很多材质要重新编译，不预热的话第一次睡觉切夜晚会冻住十几秒
+  if (!HIGH) { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); renderer.shadowMap.autoUpdate = oldShadow; return; } // 手机：不预热夜景（多一套着色器和夜灯会吃内存），第一次切夜晚会稍卡
   setLoading(0.98, '预热夜景…');
   setNight(true);
   await yieldUI();

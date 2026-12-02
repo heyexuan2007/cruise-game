@@ -81,7 +81,7 @@ function scaleHDR(t, k, tint = [1, 1, 1]) {
  * 白天 HDR 是 4K、夜晚是 2K，尺寸不同的 PMREM 会让所有材质编译不同的着色器变体，
  * three.js 又会释放暂时不用的着色器 → 每次切昼夜都要重新编译、冻住好几秒。尺寸统一后昼夜共用同一套着色器。
  */
-const ENV_W = 2048;
+const ENV_W = HIGH ? 2048 : 1024; // 手机：环境图 1K，省显存
 function resampleEquirect(t, w = ENV_W) {
   if (!t.image || t.image.width === w) return t;
   const rt = new THREE.WebGLRenderTarget(w, w / 2, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
@@ -103,7 +103,7 @@ function resampleEquirect(t, w = ENV_W) {
 }
 function loadHDR(file, envScale = 1, tint) {
   return new Promise((res) => {
-    new RGBELoader(manager).load(ASSET + 'hdri/' + file, (t) => {
+    new RGBELoader(manager).load(ASSET + 'hdri/' + (HIGH ? file : file.replace('.hdr', '_1k.hdr')), (t) => {
       t.mapping = THREE.EquirectangularReflectionMapping;
       let info = null;
       try { info = { sun: brightestDir(t), horizon: ringColor(t, 1.5) }; } catch (e) { console.warn('HDR 分析失败', e); }
