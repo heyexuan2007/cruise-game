@@ -1,0 +1,604 @@
+[
+  {
+    "name": "teak",
+    "purpose": "outdoor ship deck planks (warm teak look)",
+    "files": [
+      {
+        "path": "tex/teak/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 538767,
+        "px": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "path": "tex/teak/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 924027,
+        "px": [
+          2048,
+          2048
+        ]
+      },
+      {
+        "path": "tex/teak/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 173365,
+        "px": [
+          2048,
+          2048
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      1.5,
+      1.5
+    ],
+    "repeatNote": "repeat from Poly Haven real-world dimensions",
+    "resolution": "2k",
+    "sourceId": "wood_planks",
+    "source": "https://polyhaven.com/a/wood_planks",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "floorwood",
+    "purpose": "polished interior floor: restaurant / snooker hall (herringbone parquet)",
+    "files": [
+      {
+        "path": "tex/floorwood/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 202542,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/floorwood/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 64829,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/floorwood/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 98534,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      3.4,
+      3.4
+    ],
+    "repeatNote": "repeat from Poly Haven real-world dimensions",
+    "resolution": "1k",
+    "sourceId": "herringbone_parquet",
+    "source": "https://polyhaven.com/a/herringbone_parquet",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "darkwood",
+    "purpose": "dark lacquered wood: furniture, bar counter, snooker table frame",
+    "files": [
+      {
+        "path": "tex/darkwood/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 122758,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/darkwood/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 15762,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/darkwood/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 129224,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      1.0,
+      1.0
+    ],
+    "repeatNote": "repeat from Poly Haven real-world dimensions",
+    "resolution": "1k",
+    "sourceId": "lacquered_cherry_wood",
+    "source": "https://polyhaven.com/a/lacquered_cherry_wood",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "marble",
+    "purpose": "white/grey-veined polished marble: bar top, bathroom",
+    "files": [
+      {
+        "path": "tex/marble/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 265746,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/marble/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 16196,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/marble/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 120863,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      1.5,
+      1.5
+    ],
+    "repeatNote": "repeat estimated (ambientCG gives no dimensions)",
+    "resolution": "1k",
+    "sourceId": "Marble012",
+    "source": "https://ambientcg.com/view?id=Marble012",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "marbledark",
+    "purpose": "black marble with white veins: bar front, floor accents",
+    "files": [
+      {
+        "path": "tex/marbledark/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 300979,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/marbledark/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 16530,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/marbledark/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 54438,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      1.5,
+      1.5
+    ],
+    "repeatNote": "repeat estimated (ambientCG gives no dimensions)",
+    "resolution": "1k",
+    "sourceId": "Marble016",
+    "source": "https://ambientcg.com/view?id=Marble016",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "carpet",
+    "purpose": "beige wool carpet: cabins, corridor (tint as needed)",
+    "files": [
+      {
+        "path": "tex/carpet/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 173587,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/carpet/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 679939,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/carpet/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 207354,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      0.5,
+      0.5
+    ],
+    "repeatNote": "repeat estimated (ambientCG gives no dimensions)",
+    "resolution": "1k",
+    "sourceId": "Carpet016",
+    "source": "https://ambientcg.com/view?id=Carpet016",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "fabric",
+    "purpose": "fine grey/white felt; tint green for snooker baize",
+    "files": [
+      {
+        "path": "tex/fabric/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 237470,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/fabric/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 634520,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/fabric/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 213266,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      0.5,
+      0.5
+    ],
+    "repeatNote": "repeat estimated (ambientCG gives no dimensions)",
+    "resolution": "1k",
+    "sourceId": "Fabric034",
+    "source": "https://ambientcg.com/view?id=Fabric034",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "linen",
+    "purpose": "white cloth: bed linen / soft fabric",
+    "files": [
+      {
+        "path": "tex/linen/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 200106,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/linen/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 973716,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/linen/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 278006,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      0.4,
+      0.4
+    ],
+    "repeatNote": "repeat estimated (ambientCG gives no dimensions)",
+    "resolution": "1k",
+    "sourceId": "Fabric032",
+    "source": "https://ambientcg.com/view?id=Fabric032",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "leather",
+    "purpose": "brown leather: sofas, pocket rims, bar stools",
+    "files": [
+      {
+        "path": "tex/leather/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 197750,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/leather/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 437462,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/leather/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 427331,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      0.4,
+      0.4
+    ],
+    "repeatNote": "repeat from Poly Haven real-world dimensions",
+    "resolution": "1k",
+    "sourceId": "brown_leather",
+    "source": "https://polyhaven.com/a/brown_leather",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "pooltile",
+    "purpose": "small square light (pale blue-white) mosaic pool tiles, 12x12 tiles per image",
+    "files": [
+      {
+        "path": "tex/pooltile/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 86267,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/pooltile/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 224602,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/pooltile/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 140276,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      0.6,
+      0.6
+    ],
+    "repeatNote": "repeat estimated (ambientCG gives no dimensions)",
+    "resolution": "1k",
+    "sourceId": "Tiles133A",
+    "source": "https://ambientcg.com/view?id=Tiles133A",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "metal",
+    "purpose": "brushed steel (set metalness=1)",
+    "files": [
+      {
+        "path": "tex/metal/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 93761,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/metal/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 97222,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/metal/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 136484,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      1.0,
+      1.0
+    ],
+    "repeatNote": "repeat estimated (ambientCG gives no dimensions)",
+    "resolution": "1k",
+    "sourceId": "Metal009",
+    "source": "https://ambientcg.com/view?id=Metal009",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "plaster",
+    "purpose": "interior painted wall / plaster",
+    "files": [
+      {
+        "path": "tex/plaster/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 170187,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/plaster/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 313972,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/plaster/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 25937,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      2.0,
+      2.0
+    ],
+    "repeatNote": "repeat from Poly Haven real-world dimensions",
+    "resolution": "1k",
+    "sourceId": "painted_plaster_wall",
+    "source": "https://polyhaven.com/a/painted_plaster_wall",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "rubbercourt",
+    "purpose": "fine-grain rubber sports surface (black; tint for basketball court)",
+    "files": [
+      {
+        "path": "tex/rubbercourt/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 180143,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/rubbercourt/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 669280,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/rubbercourt/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 268298,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      1.0,
+      1.0
+    ],
+    "repeatNote": "repeat estimated (ambientCG gives no dimensions)",
+    "resolution": "1k",
+    "sourceId": "Rubber004",
+    "source": "https://ambientcg.com/view?id=Rubber004",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  },
+  {
+    "name": "wallpanel",
+    "purpose": "wood panelling for luxury cabin walls",
+    "files": [
+      {
+        "path": "tex/wallpanel/diff.jpg",
+        "map": "color (sRGB)",
+        "bytes": 153750,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/wallpanel/nor.jpg",
+        "map": "normal (OpenGL, +Y)",
+        "bytes": 152360,
+        "px": [
+          1024,
+          1024
+        ]
+      },
+      {
+        "path": "tex/wallpanel/rough.jpg",
+        "map": "roughness (linear, grayscale)",
+        "bytes": 162112,
+        "px": [
+          1024,
+          1024
+        ]
+      }
+    ],
+    "suggestedRepeatMetres": [
+      2.1,
+      2.1
+    ],
+    "repeatNote": "repeat from Poly Haven real-world dimensions",
+    "resolution": "1k",
+    "sourceId": "wooden_panels",
+    "source": "https://polyhaven.com/a/wooden_panels",
+    "license": "CC0 1.0",
+    "processing": "JPEG re-encoded (diff q84, normal q88 4:4:4, rough grayscale q82) to fit size budget"
+  }
+]

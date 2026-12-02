@@ -1,0 +1,1506 @@
+{
+  "name": "Characters for 海风号邮轮 (three.js)",
+  "generated": "2026-11-22",
+  "license_summary": "All files CC0 1.0 (Quaternius). No attribution required; credit \"Quaternius\" optional.",
+  "total_bytes": 13865707,
+  "rig_families": {
+    "UE65 (shared)": "animations/UAL_cruise_anims.glb, bodies/*.glb, hair/*.glb - same bone names; clips are directly reusable on every body. Rest poses of the bodies differ from the animation rig by up to ~10-17 degrees at neck/clavicle/spine_03 and in bone lengths; direct playback looked correct in testing, use SkeletonUtils.retargetClip only if a pose looks off.",
+    "Modular62": "outfits/*.glb - different skeleton; own 9 clips each; for UAL clips use bone_map_from_UAL with retargeting."
+  },
+  "missing_needs": [
+    "wave on UE65 bodies (procedural or Idle_Rail_Call substitute)",
+    "dedicated lie/sleep loop (freeze LayToIdle t=0)",
+    "clothed versions of the smooth UE65 bodies (Standard free tier ships underwear-only bodies; clothes are only in the low-poly outfits/ NPCs)",
+    "outfits/ NPCs lack jump/sit/swim/drink unless retargeted"
+  ],
+  "files": [
+    {
+      "path": "characters/animations/UAL_cruise_anims.glb",
+      "purpose": "MAIN animation library: 47 clips on the shared UE-style 65-bone humanoid skeleton (root/pelvis/spine_01..03/neck_01/Head/clavicle_l/upperarm_l/lowerarm_l/hand_l/fingers/thigh_l/calf_l/foot_l/ball_l...). Merged from Universal Animation Library 1 (bones renamed from Rigify DEF-* names; rest pose verified identical) and Universal Animation Library 2, weapon/zombie/farm clips removed, tracks identical to the rest pose removed (only pelvis translation + bone rotations remain). Contains an untextured mannequin mesh \"Mannequin\" usable as debug/fallback body.",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/universalanimationlibrary.html + https://quaternius.com/packs/universalanimationlibrary2.html (Quaternius, Standard/free tier)",
+      "downloaded_from": [
+        "https://opengameart.org/sites/default/files/universal_animation_librarystandard.zip (mirror page https://opengameart.org/content/universal-animation-library)",
+        "https://opengameart.org/sites/default/files/universal_animation_library_2standard.zip (mirror page https://opengameart.org/content/universal-animation-library-2)"
+      ],
+      "bytes": 3091796,
+      "bbox_size_m": [
+        1.9445,
+        1.8287,
+        0.3696
+      ],
+      "height_m": 1.829,
+      "meshes": [
+        {
+          "node": "Mannequin",
+          "vertices": 8546,
+          "materials": [
+            "M_Main",
+            "M_Joints"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "Armature",
+        "root_bone": "root",
+        "joint_count": 65
+      },
+      "animations": [
+        {
+          "name": "A_TPose",
+          "duration_s": 0
+        },
+        {
+          "name": "Chest_Open",
+          "duration_s": 1.367
+        },
+        {
+          "name": "ClimbUp_1m_RM",
+          "duration_s": 0.667
+        },
+        {
+          "name": "Consume",
+          "duration_s": 1.333
+        },
+        {
+          "name": "Crouch_Fwd_Loop",
+          "duration_s": 2
+        },
+        {
+          "name": "Crouch_Idle_Loop",
+          "duration_s": 2.933
+        },
+        {
+          "name": "Dance_Loop",
+          "duration_s": 1
+        },
+        {
+          "name": "Death01",
+          "duration_s": 2.4
+        },
+        {
+          "name": "Driving_Loop",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Fixing_Kneeling",
+          "duration_s": 5.2
+        },
+        {
+          "name": "Hit_Chest",
+          "duration_s": 0.333
+        },
+        {
+          "name": "Hit_Head",
+          "duration_s": 0.433
+        },
+        {
+          "name": "Hit_Knockback",
+          "duration_s": 0.833
+        },
+        {
+          "name": "Idle_FoldArms_Loop",
+          "duration_s": 2.5
+        },
+        {
+          "name": "Idle_Loop",
+          "duration_s": 2.5
+        },
+        {
+          "name": "Idle_No_Loop",
+          "duration_s": 2.5
+        },
+        {
+          "name": "Idle_Rail_Call",
+          "duration_s": 2.5
+        },
+        {
+          "name": "Idle_Rail_Loop",
+          "duration_s": 2.5
+        },
+        {
+          "name": "Idle_TalkingPhone_Loop",
+          "duration_s": 2.933
+        },
+        {
+          "name": "Idle_Talking_Loop",
+          "duration_s": 2.933
+        },
+        {
+          "name": "Interact",
+          "duration_s": 2
+        },
+        {
+          "name": "Jog_Fwd_Loop",
+          "duration_s": 0.933
+        },
+        {
+          "name": "Jump_Land",
+          "duration_s": 1.267
+        },
+        {
+          "name": "Jump_Loop",
+          "duration_s": 2.5
+        },
+        {
+          "name": "Jump_Start",
+          "duration_s": 1.333
+        },
+        {
+          "name": "LayToIdle",
+          "duration_s": 1.533
+        },
+        {
+          "name": "NinjaJump_Idle_Loop",
+          "duration_s": 2
+        },
+        {
+          "name": "NinjaJump_Land",
+          "duration_s": 1.267
+        },
+        {
+          "name": "NinjaJump_Start",
+          "duration_s": 0.967
+        },
+        {
+          "name": "OverhandThrow",
+          "duration_s": 1.333
+        },
+        {
+          "name": "PickUp_Table",
+          "duration_s": 0.833
+        },
+        {
+          "name": "Push_Loop",
+          "duration_s": 2.667
+        },
+        {
+          "name": "Roll",
+          "duration_s": 1.467
+        },
+        {
+          "name": "Sitting_Enter",
+          "duration_s": 1.3
+        },
+        {
+          "name": "Sitting_Exit",
+          "duration_s": 1.033
+        },
+        {
+          "name": "Sitting_Idle_Loop",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Sitting_Talking_Loop",
+          "duration_s": 2.933
+        },
+        {
+          "name": "Slide_Exit",
+          "duration_s": 0.5
+        },
+        {
+          "name": "Slide_Loop",
+          "duration_s": 2
+        },
+        {
+          "name": "Slide_Start",
+          "duration_s": 0.833
+        },
+        {
+          "name": "Sprint_Loop",
+          "duration_s": 0.667
+        },
+        {
+          "name": "Swim_Fwd_Loop",
+          "duration_s": 1.333
+        },
+        {
+          "name": "Swim_Idle_Loop",
+          "duration_s": 3.333
+        },
+        {
+          "name": "Walk_Carry_Loop",
+          "duration_s": 2
+        },
+        {
+          "name": "Walk_Formal_Loop",
+          "duration_s": 1.333
+        },
+        {
+          "name": "Walk_Loop",
+          "duration_s": 1.333
+        },
+        {
+          "name": "Yes",
+          "duration_s": 2.5
+        }
+      ],
+      "needs": {
+        "idle": "Idle_Loop (alternatives: Idle_FoldArms_Loop, Idle_Talking_Loop, Idle_TalkingPhone_Loop, Idle_Rail_Loop = leaning on ship railing, Idle_No_Loop)",
+        "walk": "Walk_Loop (alternative: Walk_Formal_Loop, Walk_Carry_Loop)",
+        "run": "Jog_Fwd_Loop (faster: Sprint_Loop)",
+        "jump": "Jump_Start -> Jump_Loop -> Jump_Land (alternative set: NinjaJump_Start / NinjaJump_Idle_Loop / NinjaJump_Land)",
+        "sit": "Sitting_Idle_Loop (alternative: Sitting_Talking_Loop); pelvis ~0.54 m above feet level, so chair seat height ~0.45-0.5 m",
+        "sit_down_stand_up": "Sitting_Enter (stand -> sit) / Sitting_Exit (sit -> stand)",
+        "swim": "Swim_Fwd_Loop (horizontal front crawl) / Swim_Idle_Loop (treading water, upright)",
+        "lie_sleep": "NO dedicated lie/sleep loop. Substitute: LayToIdle frozen at t=0 is lying flat on the back (sun lounger / bed); play LayToIdle forward = get up, timeScale -1 = lie down. Death01 last frame is a collapsed lying pose. For a relaxed sleep pose use procedural tweaks on top of LayToIdle t=0.",
+        "wave": "MISSING in this library. Substitutes: Idle_Rail_Call (leaning on rail calling out, hand at mouth) or procedural (rotate upperarm_r/lowerarm_r/hand_r with a sine). The outfits/*.glb NPCs do have their own \"Wave\" clip.",
+        "drink_interact": "Consume (hand to mouth = drink/eat), Interact (press/use at waist height), PickUp_Table, Chest_Open, Fixing_Kneeling",
+        "fall": "Jump_Loop (airborne fall loop), Hit_Knockback (knocked over backwards onto the ground), Death01 (collapse to the floor)",
+        "extras_useful_on_a_cruise": "Slide_Start / Slide_Loop / Slide_Exit (water slide), ClimbUp_1m_RM (climb out of pool / onto 1 m ledge, has root motion on bone \"root\"), Driving_Loop (seated steering, ship wheel / jet ski), Dance_Loop, Push_Loop, Crouch_Idle_Loop, Crouch_Fwd_Loop, Roll, Yes (nod), Idle_No_Loop (head shake), OverhandThrow, Hit_Chest, Hit_Head, A_TPose (empty clip = rest pose)"
+      },
+      "pelvis_rest_height_root_space_m": 0.9167,
+      "notes": [
+        "Clip tracks target bones by name (e.g. \"pelvis.quaternion\"), so they play directly on bodies/Superhero_*.glb with THREE.AnimationMixer(bodyScene). Verified visually in three.js r170 (idle, sitting, swim, lie, drink).",
+        "Only position track per clip is \"pelvis.position\" (plus \"root.position\" in ClimbUp_1m_RM). Bodies have slightly different proportions: multiply pelvis.position values by (body pelvis height / 0.9167) to keep feet on the ground: male 0.9491, female 0.9318.",
+        "All clips are in place (no root motion) except ClimbUp_1m_RM; move the character controller in code.",
+        "Characters face +Z in three.js."
+      ]
+    },
+    {
+      "path": "characters/bodies/Superhero_Male.glb",
+      "purpose": "Player / NPC base body (male), smooth textured stylized-realistic, same 65-bone skeleton as the animation library. Wears black underwear by default = usable as swimwear at the pool. Includes eyes and eyebrows; NO hair (add from hair/). Textures 1k JPG embedded (base color, normal (OpenGL/+Y), roughness in G).",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/universalbasecharacters.html (Quaternius Universal Base Characters, Standard/free tier)",
+      "downloaded_from": [
+        "https://quaternius.itch.io/universal-base-characters -> \"Universal Base Characters[Standard].zip\" (free, no login; \"No thanks, just take me to the downloads\")"
+      ],
+      "bytes": 1344748,
+      "bbox_size_m": [
+        1.8589,
+        1.8196,
+        0.2915
+      ],
+      "height_m": 1.82,
+      "meshes": [
+        {
+          "node": "Eyebrows",
+          "vertices": 646,
+          "materials": [
+            "MI_Hair_1"
+          ]
+        },
+        {
+          "node": "Eyes",
+          "vertices": 556,
+          "materials": [
+            "MI_Eyes"
+          ]
+        },
+        {
+          "node": "SuperHero_Male",
+          "vertices": 7281,
+          "materials": [
+            "MI_Superhero_Male"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "Armature",
+        "root_bone": "root",
+        "joint_count": 65
+      },
+      "animations": [],
+      "needs": "use clips from animations/UAL_cruise_anims.glb (see its \"needs\")",
+      "pelvis_rest_height_root_space_m": 0.9491,
+      "texture_variants": [
+        "characters/bodies/textures/T_Superhero_Male_WhiteUnderwear.jpg (swap material \"MI_Superhero_Male\" .map for a white swimsuit variant; set colorSpace = SRGBColorSpace, flipY = false)"
+      ]
+    },
+    {
+      "path": "characters/bodies/Superhero_Female.glb",
+      "purpose": "Player / NPC base body (female), smooth textured stylized-realistic, same 65-bone skeleton as the animation library. Wears black underwear by default = usable as swimwear at the pool. Includes eyes and eyebrows; NO hair (add from hair/). Textures 1k JPG embedded (base color, normal (OpenGL/+Y), roughness in G).",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/universalbasecharacters.html (Quaternius Universal Base Characters, Standard/free tier)",
+      "downloaded_from": [
+        "https://quaternius.itch.io/universal-base-characters -> \"Universal Base Characters[Standard].zip\" (free, no login; \"No thanks, just take me to the downloads\")"
+      ],
+      "bytes": 1678136,
+      "bbox_size_m": [
+        1.6689,
+        1.7751,
+        0.3027
+      ],
+      "height_m": 1.775,
+      "meshes": [
+        {
+          "node": "Eyebrows",
+          "vertices": 912,
+          "materials": [
+            "MI_Hair_2"
+          ]
+        },
+        {
+          "node": "Eyes",
+          "vertices": 556,
+          "materials": [
+            "MI_Eyes"
+          ]
+        },
+        {
+          "node": "Superhero_Female",
+          "vertices": 7376,
+          "materials": [
+            "MI_Superhero_Female"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "Armature",
+        "root_bone": "root",
+        "joint_count": 65
+      },
+      "animations": [],
+      "needs": "use clips from animations/UAL_cruise_anims.glb (see its \"needs\")",
+      "pelvis_rest_height_root_space_m": 0.9318,
+      "texture_variants": [
+        "characters/bodies/textures/T_Superhero_Female_WhiteUnderwear.jpg (swap material \"MI_Superhero_Female\" .map for a white swimsuit variant; set colorSpace = SRGBColorSpace, flipY = false)"
+      ]
+    },
+    {
+      "path": "characters/bodies/textures/T_Superhero_Male_WhiteUnderwear.jpg",
+      "purpose": "Alternate 1k base-color texture (white underwear / swimsuit) for the matching body; tint or mask for more swimsuit colours.",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/universalbasecharacters.html (Quaternius Universal Base Characters, Standard/free tier)",
+      "downloaded_from": [
+        "https://quaternius.itch.io/universal-base-characters -> \"Universal Base Characters[Standard].zip\" (free, no login; \"No thanks, just take me to the downloads\")"
+      ],
+      "bytes": 47401
+    },
+    {
+      "path": "characters/bodies/textures/T_Superhero_Female_WhiteUnderwear.jpg",
+      "purpose": "Alternate 1k base-color texture (white underwear / swimsuit) for the matching body; tint or mask for more swimsuit colours.",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/universalbasecharacters.html (Quaternius Universal Base Characters, Standard/free tier)",
+      "downloaded_from": [
+        "https://quaternius.itch.io/universal-base-characters -> \"Universal Base Characters[Standard].zip\" (free, no login; \"No thanks, just take me to the downloads\")"
+      ],
+      "bytes": 47478
+    },
+    {
+      "path": "characters/hair/Hair_SimpleParted.glb",
+      "purpose": "Hairstyle for bodies/*: short parted hair (male). Skinned to the same 65-bone skeleton (only weighted to \"Head\"). Base colour texture is light grey: tint with material.color for blond/brown/black.",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/universalbasecharacters.html (Quaternius Universal Base Characters, Standard/free tier)",
+      "downloaded_from": [
+        "https://quaternius.itch.io/universal-base-characters -> \"Universal Base Characters[Standard].zip\" (free, no login; \"No thanks, just take me to the downloads\")"
+      ],
+      "bytes": 345452,
+      "bbox_size_m": [
+        0.1754,
+        0.1792,
+        0.1869
+      ],
+      "height_m": 1.84,
+      "meshes": [
+        {
+          "node": "Hair_SimpleParted",
+          "vertices": 757,
+          "materials": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "Armature",
+        "root_bone": "root",
+        "joint_count": 65
+      },
+      "animations": [],
+      "attach_three_js": "const bm={}; body.traverse(o=>{if(o.isBone)bm[o.name]=o}); hairScene.traverse(o=>{if(o.isSkinnedMesh){o.bind(new THREE.Skeleton(o.skeleton.bones.map(b=>bm[b.name]),o.skeleton.boneInverses),o.bindMatrix); body.getObjectByName('Armature').add(o);}}) - verified in three.js r170"
+    },
+    {
+      "path": "characters/hair/Hair_Buzzed.glb",
+      "purpose": "Hairstyle for bodies/*: buzz cut (male or female). Skinned to the same 65-bone skeleton (only weighted to \"Head\"). Base colour texture is light grey: tint with material.color for blond/brown/black.",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/universalbasecharacters.html (Quaternius Universal Base Characters, Standard/free tier)",
+      "downloaded_from": [
+        "https://quaternius.itch.io/universal-base-characters -> \"Universal Base Characters[Standard].zip\" (free, no login; \"No thanks, just take me to the downloads\")"
+      ],
+      "bytes": 327492,
+      "bbox_size_m": [
+        0.1546,
+        0.1694,
+        0.1909
+      ],
+      "height_m": 1.813,
+      "meshes": [
+        {
+          "node": "Hair_Buzzed",
+          "vertices": 466,
+          "materials": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "Armature",
+        "root_bone": "root",
+        "joint_count": 65
+      },
+      "animations": [],
+      "attach_three_js": "const bm={}; body.traverse(o=>{if(o.isBone)bm[o.name]=o}); hairScene.traverse(o=>{if(o.isSkinnedMesh){o.bind(new THREE.Skeleton(o.skeleton.bones.map(b=>bm[b.name]),o.skeleton.boneInverses),o.bindMatrix); body.getObjectByName('Armature').add(o);}}) - verified in three.js r170"
+    },
+    {
+      "path": "characters/hair/Hair_Beard.glb",
+      "purpose": "Hairstyle for bodies/*: full beard (combine with any male hair). Skinned to the same 65-bone skeleton (only weighted to \"Head\"). Base colour texture is light grey: tint with material.color for blond/brown/black.",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/universalbasecharacters.html (Quaternius Universal Base Characters, Standard/free tier)",
+      "downloaded_from": [
+        "https://quaternius.itch.io/universal-base-characters -> \"Universal Base Characters[Standard].zip\" (free, no login; \"No thanks, just take me to the downloads\")"
+      ],
+      "bytes": 335472,
+      "bbox_size_m": [
+        0.1615,
+        0.1398,
+        0.1049
+      ],
+      "height_m": 1.689,
+      "meshes": [
+        {
+          "node": "Hair_Beard",
+          "vertices": 596,
+          "materials": [
+            "MI_Hair_1"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "Armature",
+        "root_bone": "root",
+        "joint_count": 65
+      },
+      "animations": [],
+      "attach_three_js": "const bm={}; body.traverse(o=>{if(o.isBone)bm[o.name]=o}); hairScene.traverse(o=>{if(o.isSkinnedMesh){o.bind(new THREE.Skeleton(o.skeleton.bones.map(b=>bm[b.name]),o.skeleton.boneInverses),o.bindMatrix); body.getObjectByName('Armature').add(o);}}) - verified in three.js r170"
+    },
+    {
+      "path": "characters/hair/Hair_Long.glb",
+      "purpose": "Hairstyle for bodies/*: long shoulder-length hair (female). Skinned to the same 65-bone skeleton (only weighted to \"Head\"). Base colour texture is light grey: tint with material.color for blond/brown/black.",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/universalbasecharacters.html (Quaternius Universal Base Characters, Standard/free tier)",
+      "downloaded_from": [
+        "https://quaternius.itch.io/universal-base-characters -> \"Universal Base Characters[Standard].zip\" (free, no login; \"No thanks, just take me to the downloads\")"
+      ],
+      "bytes": 554464,
+      "bbox_size_m": [
+        0.2447,
+        0.2764,
+        0.2704
+      ],
+      "height_m": 1.777,
+      "meshes": [
+        {
+          "node": "Hair_Long",
+          "vertices": 3080,
+          "materials": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "Armature",
+        "root_bone": "root",
+        "joint_count": 65
+      },
+      "animations": [],
+      "attach_three_js": "const bm={}; body.traverse(o=>{if(o.isBone)bm[o.name]=o}); hairScene.traverse(o=>{if(o.isSkinnedMesh){o.bind(new THREE.Skeleton(o.skeleton.bones.map(b=>bm[b.name]),o.skeleton.boneInverses),o.bindMatrix); body.getObjectByName('Armature').add(o);}}) - verified in three.js r170"
+    },
+    {
+      "path": "characters/hair/Hair_Buns.glb",
+      "purpose": "Hairstyle for bodies/*: double buns (female). Skinned to the same 65-bone skeleton (only weighted to \"Head\"). Base colour texture is light grey: tint with material.color for blond/brown/black.",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/universalbasecharacters.html (Quaternius Universal Base Characters, Standard/free tier)",
+      "downloaded_from": [
+        "https://quaternius.itch.io/universal-base-characters -> \"Universal Base Characters[Standard].zip\" (free, no login; \"No thanks, just take me to the downloads\")"
+      ],
+      "bytes": 578616,
+      "bbox_size_m": [
+        0.3015,
+        0.2491,
+        0.2368
+      ],
+      "height_m": 1.779,
+      "meshes": [
+        {
+          "node": "Hair_Buns",
+          "vertices": 3501,
+          "materials": [
+            "MI_Hair_2"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "Armature",
+        "root_bone": "root",
+        "joint_count": 65
+      },
+      "animations": [],
+      "attach_three_js": "const bm={}; body.traverse(o=>{if(o.isBone)bm[o.name]=o}); hairScene.traverse(o=>{if(o.isSkinnedMesh){o.bind(new THREE.Skeleton(o.skeleton.bones.map(b=>bm[b.name]),o.skeleton.boneInverses),o.bindMatrix); body.getObjectByName('Armature').add(o);}}) - verified in three.js r170"
+    },
+    {
+      "path": "characters/outfits/Female_Casual.glb",
+      "purpose": "Dressed NPC (female passenger, white T-shirt + orange trousers). Low-poly flat-shaded (vertex colour materials, no textures) - more stylized than bodies/*, reads fine at NPC distance. Has its OWN 62-bone skeleton (root \"Root\", Blender names like Hips/UpperArm.L) and its own clips (gun/sword/kick/punch clips removed).",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/ultimatemodularwomen.html (Quaternius Ultimate Modular Women Pack)",
+      "downloaded_from": [
+        "https://drive.google.com/drive/folders/1720N9IGyQHXYvtvZJzazhxtTTlz-y2Vf -> Individual Characters/glTF (public Drive folder linked from quaternius.com)"
+      ],
+      "bytes": 924268,
+      "bbox_size_m": [
+        1.6501,
+        1.852,
+        0.3703
+      ],
+      "height_m": 1.852,
+      "meshes": [
+        {
+          "node": "Casual_Body",
+          "vertices": 5338,
+          "materials": [
+            "Skin",
+            "White"
+          ]
+        },
+        {
+          "node": "Casual_Feet",
+          "vertices": 1082,
+          "materials": [
+            "Skin",
+            "Grey"
+          ]
+        },
+        {
+          "node": "Casual_Head",
+          "vertices": 5122,
+          "materials": [
+            "Skin",
+            "Hair_Brown",
+            "Brown",
+            "Hair_Blond"
+          ]
+        },
+        {
+          "node": "Casual_Legs",
+          "vertices": 1426,
+          "materials": [
+            "Orange"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "CharacterArmature",
+        "root_bone": "Root",
+        "joint_count": 62
+      },
+      "animations": [
+        {
+          "name": "Death",
+          "duration_s": 1.333
+        },
+        {
+          "name": "HitRecieve",
+          "duration_s": 0.708
+        },
+        {
+          "name": "Idle",
+          "duration_s": 2.083
+        },
+        {
+          "name": "Idle_Neutral",
+          "duration_s": 2.083
+        },
+        {
+          "name": "Interact",
+          "duration_s": 1.583
+        },
+        {
+          "name": "Roll",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Run",
+          "duration_s": 1
+        },
+        {
+          "name": "Walk",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Wave",
+          "duration_s": 2.083
+        }
+      ],
+      "needs": {
+        "idle": "Idle (alternative: Idle_Neutral)",
+        "walk": "Walk",
+        "run": "Run",
+        "wave": "Wave",
+        "drink_interact": "Interact",
+        "fall": "HitRecieve / Death",
+        "extra": "Roll",
+        "missing": "jump, sit, sit_down/stand_up, swim, lie/sleep, drink are NOT in these files. Either retarget the UAL clips with THREE.SkeletonUtils.retargetClip using bone_map_from_UAL (rest poses differ, so plain track renaming is not enough), or do procedural poses."
+      },
+      "bone_map_from_UAL": {
+        "root": "Root",
+        "pelvis": "Hips",
+        "spine_01": "Abdomen",
+        "spine_02": "Torso",
+        "spine_03": "Chest",
+        "neck_01": "Neck",
+        "Head": "Head",
+        "clavicle_l": "Shoulder.L",
+        "upperarm_l": "UpperArm.L",
+        "lowerarm_l": "LowerArm.L",
+        "hand_l": "Wrist.L",
+        "thigh_l": "UpperLeg.L",
+        "calf_l": "LowerLeg.L",
+        "foot_l": "Foot.L",
+        "index_01_l": "Index1.L",
+        "index_02_l": "Index2.L",
+        "index_03_l": "Index3.L",
+        "middle_01_l": "Middle1.L",
+        "middle_02_l": "Middle2.L",
+        "middle_03_l": "Middle3.L",
+        "ring_01_l": "Ring1.L",
+        "ring_02_l": "Ring2.L",
+        "ring_03_l": "Ring3.L",
+        "pinky_01_l": "Pinky1.L",
+        "pinky_02_l": "Pinky2.L",
+        "pinky_03_l": "Pinky3.L",
+        "thumb_01_l": "Thumb1.L",
+        "thumb_02_l": "Thumb2.L",
+        "thumb_03_l": "Thumb3.L",
+        "clavicle_r": "Shoulder.R",
+        "upperarm_r": "UpperArm.R",
+        "lowerarm_r": "LowerArm.R",
+        "hand_r": "Wrist.R",
+        "thigh_r": "UpperLeg.R",
+        "calf_r": "LowerLeg.R",
+        "foot_r": "Foot.R",
+        "index_01_r": "Index1.R",
+        "index_02_r": "Index2.R",
+        "index_03_r": "Index3.R",
+        "middle_01_r": "Middle1.R",
+        "middle_02_r": "Middle2.R",
+        "middle_03_r": "Middle3.R",
+        "ring_01_r": "Ring1.R",
+        "ring_02_r": "Ring2.R",
+        "ring_03_r": "Ring3.R",
+        "pinky_01_r": "Pinky1.R",
+        "pinky_02_r": "Pinky2.R",
+        "pinky_03_r": "Pinky3.R",
+        "thumb_01_r": "Thumb1.R",
+        "thumb_02_r": "Thumb2.R",
+        "thumb_03_r": "Thumb3.R"
+      }
+    },
+    {
+      "path": "characters/outfits/Female_Dress.glb",
+      "purpose": "Dressed NPC (female passenger, green summer dress (dinner/restaurant)). Low-poly flat-shaded (vertex colour materials, no textures) - more stylized than bodies/*, reads fine at NPC distance. Has its OWN 62-bone skeleton (root \"Root\", Blender names like Hips/UpperArm.L) and its own clips (gun/sword/kick/punch clips removed).",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/ultimatemodularwomen.html (Quaternius Ultimate Modular Women Pack)",
+      "downloaded_from": [
+        "https://drive.google.com/drive/folders/1720N9IGyQHXYvtvZJzazhxtTTlz-y2Vf -> Individual Characters/glTF (public Drive folder linked from quaternius.com)"
+      ],
+      "bytes": 887536,
+      "bbox_size_m": [
+        1.6492,
+        1.8425,
+        0.3724
+      ],
+      "height_m": 1.844,
+      "meshes": [
+        {
+          "node": "Formad_Head",
+          "vertices": 5114,
+          "materials": [
+            "Skin",
+            "Brown",
+            "Red"
+          ]
+        },
+        {
+          "node": "Formal_Body",
+          "vertices": 5226,
+          "materials": [
+            "Skin",
+            "LimeGreen",
+            "Gold"
+          ]
+        },
+        {
+          "node": "Formal_Feet",
+          "vertices": 990,
+          "materials": [
+            "Skin",
+            "Red"
+          ]
+        },
+        {
+          "node": "Formal_Legs",
+          "vertices": 966,
+          "materials": [
+            "Skin",
+            "LimeGreen"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "CharacterArmature",
+        "root_bone": "Root",
+        "joint_count": 62
+      },
+      "animations": [
+        {
+          "name": "Death",
+          "duration_s": 1.333
+        },
+        {
+          "name": "HitRecieve",
+          "duration_s": 0.708
+        },
+        {
+          "name": "Idle",
+          "duration_s": 2.083
+        },
+        {
+          "name": "Idle_Neutral",
+          "duration_s": 2.083
+        },
+        {
+          "name": "Interact",
+          "duration_s": 1.583
+        },
+        {
+          "name": "Roll",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Run",
+          "duration_s": 1
+        },
+        {
+          "name": "Walk",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Wave",
+          "duration_s": 2.083
+        }
+      ],
+      "needs": {
+        "idle": "Idle (alternative: Idle_Neutral)",
+        "walk": "Walk",
+        "run": "Run",
+        "wave": "Wave",
+        "drink_interact": "Interact",
+        "fall": "HitRecieve / Death",
+        "extra": "Roll",
+        "missing": "jump, sit, sit_down/stand_up, swim, lie/sleep, drink are NOT in these files. Either retarget the UAL clips with THREE.SkeletonUtils.retargetClip using bone_map_from_UAL (rest poses differ, so plain track renaming is not enough), or do procedural poses."
+      },
+      "bone_map_from_UAL": {
+        "root": "Root",
+        "pelvis": "Hips",
+        "spine_01": "Abdomen",
+        "spine_02": "Torso",
+        "spine_03": "Chest",
+        "neck_01": "Neck",
+        "Head": "Head",
+        "clavicle_l": "Shoulder.L",
+        "upperarm_l": "UpperArm.L",
+        "lowerarm_l": "LowerArm.L",
+        "hand_l": "Wrist.L",
+        "thigh_l": "UpperLeg.L",
+        "calf_l": "LowerLeg.L",
+        "foot_l": "Foot.L",
+        "index_01_l": "Index1.L",
+        "index_02_l": "Index2.L",
+        "index_03_l": "Index3.L",
+        "middle_01_l": "Middle1.L",
+        "middle_02_l": "Middle2.L",
+        "middle_03_l": "Middle3.L",
+        "ring_01_l": "Ring1.L",
+        "ring_02_l": "Ring2.L",
+        "ring_03_l": "Ring3.L",
+        "pinky_01_l": "Pinky1.L",
+        "pinky_02_l": "Pinky2.L",
+        "pinky_03_l": "Pinky3.L",
+        "thumb_01_l": "Thumb1.L",
+        "thumb_02_l": "Thumb2.L",
+        "thumb_03_l": "Thumb3.L",
+        "clavicle_r": "Shoulder.R",
+        "upperarm_r": "UpperArm.R",
+        "lowerarm_r": "LowerArm.R",
+        "hand_r": "Wrist.R",
+        "thigh_r": "UpperLeg.R",
+        "calf_r": "LowerLeg.R",
+        "foot_r": "Foot.R",
+        "index_01_r": "Index1.R",
+        "index_02_r": "Index2.R",
+        "index_03_r": "Index3.R",
+        "middle_01_r": "Middle1.R",
+        "middle_02_r": "Middle2.R",
+        "middle_03_r": "Middle3.R",
+        "ring_01_r": "Ring1.R",
+        "ring_02_r": "Ring2.R",
+        "ring_03_r": "Ring3.R",
+        "pinky_01_r": "Pinky1.R",
+        "pinky_02_r": "Pinky2.R",
+        "pinky_03_r": "Pinky3.R",
+        "thumb_01_r": "Thumb1.R",
+        "thumb_02_r": "Thumb2.R",
+        "thumb_03_r": "Thumb3.R"
+      }
+    },
+    {
+      "path": "characters/outfits/Female_Suit.glb",
+      "purpose": "Dressed NPC (female in black suit (staff / officer / formal guest)). Low-poly flat-shaded (vertex colour materials, no textures) - more stylized than bodies/*, reads fine at NPC distance. Has its OWN 62-bone skeleton (root \"Root\", Blender names like Hips/UpperArm.L) and its own clips (gun/sword/kick/punch clips removed).",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/ultimatemodularwomen.html (Quaternius Ultimate Modular Women Pack)",
+      "downloaded_from": [
+        "https://drive.google.com/drive/folders/1720N9IGyQHXYvtvZJzazhxtTTlz-y2Vf -> Individual Characters/glTF (public Drive folder linked from quaternius.com)"
+      ],
+      "bytes": 931508,
+      "bbox_size_m": [
+        1.6492,
+        1.8452,
+        0.3712
+      ],
+      "height_m": 1.845,
+      "meshes": [
+        {
+          "node": "Suit_Body",
+          "vertices": 5538,
+          "materials": [
+            "Skin",
+            "Black",
+            "White"
+          ]
+        },
+        {
+          "node": "Suit_Feet",
+          "vertices": 1046,
+          "materials": [
+            "Skin",
+            "Black"
+          ]
+        },
+        {
+          "node": "Suit_Head",
+          "vertices": 5122,
+          "materials": [
+            "Skin",
+            "Hair_Brown",
+            "Brown",
+            "Hair_Blond"
+          ]
+        },
+        {
+          "node": "Suit_Legs",
+          "vertices": 1378,
+          "materials": [
+            "Black"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "CharacterArmature",
+        "root_bone": "Root",
+        "joint_count": 62
+      },
+      "animations": [
+        {
+          "name": "Death",
+          "duration_s": 1.333
+        },
+        {
+          "name": "HitRecieve",
+          "duration_s": 0.708
+        },
+        {
+          "name": "Idle",
+          "duration_s": 2.083
+        },
+        {
+          "name": "Idle_Neutral",
+          "duration_s": 2.083
+        },
+        {
+          "name": "Interact",
+          "duration_s": 1.583
+        },
+        {
+          "name": "Roll",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Run",
+          "duration_s": 1
+        },
+        {
+          "name": "Walk",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Wave",
+          "duration_s": 2.083
+        }
+      ],
+      "needs": {
+        "idle": "Idle (alternative: Idle_Neutral)",
+        "walk": "Walk",
+        "run": "Run",
+        "wave": "Wave",
+        "drink_interact": "Interact",
+        "fall": "HitRecieve / Death",
+        "extra": "Roll",
+        "missing": "jump, sit, sit_down/stand_up, swim, lie/sleep, drink are NOT in these files. Either retarget the UAL clips with THREE.SkeletonUtils.retargetClip using bone_map_from_UAL (rest poses differ, so plain track renaming is not enough), or do procedural poses."
+      },
+      "bone_map_from_UAL": {
+        "root": "Root",
+        "pelvis": "Hips",
+        "spine_01": "Abdomen",
+        "spine_02": "Torso",
+        "spine_03": "Chest",
+        "neck_01": "Neck",
+        "Head": "Head",
+        "clavicle_l": "Shoulder.L",
+        "upperarm_l": "UpperArm.L",
+        "lowerarm_l": "LowerArm.L",
+        "hand_l": "Wrist.L",
+        "thigh_l": "UpperLeg.L",
+        "calf_l": "LowerLeg.L",
+        "foot_l": "Foot.L",
+        "index_01_l": "Index1.L",
+        "index_02_l": "Index2.L",
+        "index_03_l": "Index3.L",
+        "middle_01_l": "Middle1.L",
+        "middle_02_l": "Middle2.L",
+        "middle_03_l": "Middle3.L",
+        "ring_01_l": "Ring1.L",
+        "ring_02_l": "Ring2.L",
+        "ring_03_l": "Ring3.L",
+        "pinky_01_l": "Pinky1.L",
+        "pinky_02_l": "Pinky2.L",
+        "pinky_03_l": "Pinky3.L",
+        "thumb_01_l": "Thumb1.L",
+        "thumb_02_l": "Thumb2.L",
+        "thumb_03_l": "Thumb3.L",
+        "clavicle_r": "Shoulder.R",
+        "upperarm_r": "UpperArm.R",
+        "lowerarm_r": "LowerArm.R",
+        "hand_r": "Wrist.R",
+        "thigh_r": "UpperLeg.R",
+        "calf_r": "LowerLeg.R",
+        "foot_r": "Foot.R",
+        "index_01_r": "Index1.R",
+        "index_02_r": "Index2.R",
+        "index_03_r": "Index3.R",
+        "middle_01_r": "Middle1.R",
+        "middle_02_r": "Middle2.R",
+        "middle_03_r": "Middle3.R",
+        "ring_01_r": "Ring1.R",
+        "ring_02_r": "Ring2.R",
+        "ring_03_r": "Ring3.R",
+        "pinky_01_r": "Pinky1.R",
+        "pinky_02_r": "Pinky2.R",
+        "pinky_03_r": "Pinky3.R",
+        "thumb_01_r": "Thumb1.R",
+        "thumb_02_r": "Thumb2.R",
+        "thumb_03_r": "Thumb3.R"
+      }
+    },
+    {
+      "path": "characters/outfits/Male_Casual.glb",
+      "purpose": "Dressed NPC (male passenger, grey T-shirt + jeans). Low-poly flat-shaded (vertex colour materials, no textures) - more stylized than bodies/*, reads fine at NPC distance. Has its OWN 62-bone skeleton (root \"Root\", Blender names like Hips/UpperArm.L) and its own clips (gun/sword/kick/punch clips removed).",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/ultimatemodularcharacters.html (Quaternius Ultimate Modular Men Pack)",
+      "downloaded_from": [
+        "https://drive.google.com/drive/folders/1USAAquX2JJWuA2m6zol0KUkFe3UkZ8zX -> Individual Characters/glTF (public Drive folder linked from quaternius.com)"
+      ],
+      "bytes": 866544,
+      "bbox_size_m": [
+        1.6755,
+        1.858,
+        0.4547
+      ],
+      "height_m": 1.858,
+      "meshes": [
+        {
+          "node": "Casual2_Body",
+          "vertices": 5646,
+          "materials": [
+            "Skin",
+            "LightBrown"
+          ]
+        },
+        {
+          "node": "Casual2_Feet",
+          "vertices": 1104,
+          "materials": [
+            "Red_Dark",
+            "White"
+          ]
+        },
+        {
+          "node": "Casual2_Head",
+          "vertices": 3418,
+          "materials": [
+            "Skin",
+            "Skin_Darker",
+            "Eyebrows",
+            "Hair",
+            "Eye"
+          ]
+        },
+        {
+          "node": "Casual2_Legs",
+          "vertices": 1492,
+          "materials": [
+            "LightBlue"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "CharacterArmature",
+        "root_bone": "Root",
+        "joint_count": 62
+      },
+      "animations": [
+        {
+          "name": "Death",
+          "duration_s": 1.067
+        },
+        {
+          "name": "HitRecieve",
+          "duration_s": 0.567
+        },
+        {
+          "name": "Idle",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Idle_Neutral",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Interact",
+          "duration_s": 1.267
+        },
+        {
+          "name": "Roll",
+          "duration_s": 1.333
+        },
+        {
+          "name": "Run",
+          "duration_s": 0.8
+        },
+        {
+          "name": "Walk",
+          "duration_s": 1.333
+        },
+        {
+          "name": "Wave",
+          "duration_s": 1.667
+        }
+      ],
+      "needs": {
+        "idle": "Idle (alternative: Idle_Neutral)",
+        "walk": "Walk",
+        "run": "Run",
+        "wave": "Wave",
+        "drink_interact": "Interact",
+        "fall": "HitRecieve / Death",
+        "extra": "Roll",
+        "missing": "jump, sit, sit_down/stand_up, swim, lie/sleep, drink are NOT in these files. Either retarget the UAL clips with THREE.SkeletonUtils.retargetClip using bone_map_from_UAL (rest poses differ, so plain track renaming is not enough), or do procedural poses."
+      },
+      "bone_map_from_UAL": {
+        "root": "Root",
+        "pelvis": "Hips",
+        "spine_01": "Abdomen",
+        "spine_02": "Torso",
+        "spine_03": "Chest",
+        "neck_01": "Neck",
+        "Head": "Head",
+        "clavicle_l": "Shoulder.L",
+        "upperarm_l": "UpperArm.L",
+        "lowerarm_l": "LowerArm.L",
+        "hand_l": "Wrist.L",
+        "thigh_l": "UpperLeg.L",
+        "calf_l": "LowerLeg.L",
+        "foot_l": "Foot.L",
+        "index_01_l": "Index1.L",
+        "index_02_l": "Index2.L",
+        "index_03_l": "Index3.L",
+        "middle_01_l": "Middle1.L",
+        "middle_02_l": "Middle2.L",
+        "middle_03_l": "Middle3.L",
+        "ring_01_l": "Ring1.L",
+        "ring_02_l": "Ring2.L",
+        "ring_03_l": "Ring3.L",
+        "pinky_01_l": "Pinky1.L",
+        "pinky_02_l": "Pinky2.L",
+        "pinky_03_l": "Pinky3.L",
+        "thumb_01_l": "Thumb1.L",
+        "thumb_02_l": "Thumb2.L",
+        "thumb_03_l": "Thumb3.L",
+        "clavicle_r": "Shoulder.R",
+        "upperarm_r": "UpperArm.R",
+        "lowerarm_r": "LowerArm.R",
+        "hand_r": "Wrist.R",
+        "thigh_r": "UpperLeg.R",
+        "calf_r": "LowerLeg.R",
+        "foot_r": "Foot.R",
+        "index_01_r": "Index1.R",
+        "index_02_r": "Index2.R",
+        "index_03_r": "Index3.R",
+        "middle_01_r": "Middle1.R",
+        "middle_02_r": "Middle2.R",
+        "middle_03_r": "Middle3.R",
+        "ring_01_r": "Ring1.R",
+        "ring_02_r": "Ring2.R",
+        "ring_03_r": "Ring3.R",
+        "pinky_01_r": "Pinky1.R",
+        "pinky_02_r": "Pinky2.R",
+        "pinky_03_r": "Pinky3.R",
+        "thumb_01_r": "Thumb1.R",
+        "thumb_02_r": "Thumb2.R",
+        "thumb_03_r": "Thumb3.R"
+      }
+    },
+    {
+      "path": "characters/outfits/Male_Suit.glb",
+      "purpose": "Dressed NPC (male in black suit + tie (waiter / officer / formal guest); pistol prop mesh removed). Low-poly flat-shaded (vertex colour materials, no textures) - more stylized than bodies/*, reads fine at NPC distance. Has its OWN 62-bone skeleton (root \"Root\", Blender names like Hips/UpperArm.L) and its own clips (gun/sword/kick/punch clips removed).",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/ultimatemodularcharacters.html (Quaternius Ultimate Modular Men Pack)",
+      "downloaded_from": [
+        "https://drive.google.com/drive/folders/1USAAquX2JJWuA2m6zol0KUkFe3UkZ8zX -> Individual Characters/glTF (public Drive folder linked from quaternius.com)"
+      ],
+      "bytes": 958572,
+      "bbox_size_m": [
+        1.6755,
+        1.8569,
+        0.3716
+      ],
+      "height_m": 1.857,
+      "meshes": [
+        {
+          "node": "Suit_Body",
+          "vertices": 5888,
+          "materials": [
+            "Skin",
+            "Tie",
+            "Suit",
+            "White"
+          ]
+        },
+        {
+          "node": "Suit_Feet",
+          "vertices": 1056,
+          "materials": [
+            "Black"
+          ]
+        },
+        {
+          "node": "Suit_Head",
+          "vertices": 4902,
+          "materials": [
+            "Skin",
+            "Eyebrows",
+            "Hair",
+            "Eye"
+          ]
+        },
+        {
+          "node": "Suit_Legs",
+          "vertices": 1489,
+          "materials": [
+            "Suit"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "CharacterArmature",
+        "root_bone": "Root",
+        "joint_count": 62
+      },
+      "animations": [
+        {
+          "name": "Death",
+          "duration_s": 1.067
+        },
+        {
+          "name": "HitRecieve",
+          "duration_s": 0.567
+        },
+        {
+          "name": "Idle",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Idle_Neutral",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Interact",
+          "duration_s": 1.267
+        },
+        {
+          "name": "Roll",
+          "duration_s": 1.333
+        },
+        {
+          "name": "Run",
+          "duration_s": 0.8
+        },
+        {
+          "name": "Walk",
+          "duration_s": 1.333
+        },
+        {
+          "name": "Wave",
+          "duration_s": 1.667
+        }
+      ],
+      "needs": {
+        "idle": "Idle (alternative: Idle_Neutral)",
+        "walk": "Walk",
+        "run": "Run",
+        "wave": "Wave",
+        "drink_interact": "Interact",
+        "fall": "HitRecieve / Death",
+        "extra": "Roll",
+        "missing": "jump, sit, sit_down/stand_up, swim, lie/sleep, drink are NOT in these files. Either retarget the UAL clips with THREE.SkeletonUtils.retargetClip using bone_map_from_UAL (rest poses differ, so plain track renaming is not enough), or do procedural poses."
+      },
+      "bone_map_from_UAL": {
+        "root": "Root",
+        "pelvis": "Hips",
+        "spine_01": "Abdomen",
+        "spine_02": "Torso",
+        "spine_03": "Chest",
+        "neck_01": "Neck",
+        "Head": "Head",
+        "clavicle_l": "Shoulder.L",
+        "upperarm_l": "UpperArm.L",
+        "lowerarm_l": "LowerArm.L",
+        "hand_l": "Wrist.L",
+        "thigh_l": "UpperLeg.L",
+        "calf_l": "LowerLeg.L",
+        "foot_l": "Foot.L",
+        "index_01_l": "Index1.L",
+        "index_02_l": "Index2.L",
+        "index_03_l": "Index3.L",
+        "middle_01_l": "Middle1.L",
+        "middle_02_l": "Middle2.L",
+        "middle_03_l": "Middle3.L",
+        "ring_01_l": "Ring1.L",
+        "ring_02_l": "Ring2.L",
+        "ring_03_l": "Ring3.L",
+        "pinky_01_l": "Pinky1.L",
+        "pinky_02_l": "Pinky2.L",
+        "pinky_03_l": "Pinky3.L",
+        "thumb_01_l": "Thumb1.L",
+        "thumb_02_l": "Thumb2.L",
+        "thumb_03_l": "Thumb3.L",
+        "clavicle_r": "Shoulder.R",
+        "upperarm_r": "UpperArm.R",
+        "lowerarm_r": "LowerArm.R",
+        "hand_r": "Wrist.R",
+        "thigh_r": "UpperLeg.R",
+        "calf_r": "LowerLeg.R",
+        "foot_r": "Foot.R",
+        "index_01_r": "Index1.R",
+        "index_02_r": "Index2.R",
+        "index_03_r": "Index3.R",
+        "middle_01_r": "Middle1.R",
+        "middle_02_r": "Middle2.R",
+        "middle_03_r": "Middle3.R",
+        "ring_01_r": "Ring1.R",
+        "ring_02_r": "Ring2.R",
+        "ring_03_r": "Ring3.R",
+        "pinky_01_r": "Pinky1.R",
+        "pinky_02_r": "Pinky2.R",
+        "pinky_03_r": "Pinky3.R",
+        "thumb_01_r": "Thumb1.R",
+        "thumb_02_r": "Thumb2.R",
+        "thumb_03_r": "Thumb3.R"
+      }
+    },
+    {
+      "path": "characters/outfits/Male_Beach.glb",
+      "purpose": "Dressed NPC (male poolside: tank top, red board shorts, flip-flops). Low-poly flat-shaded (vertex colour materials, no textures) - more stylized than bodies/*, reads fine at NPC distance. Has its OWN 62-bone skeleton (root \"Root\", Blender names like Hips/UpperArm.L) and its own clips (gun/sword/kick/punch clips removed).",
+      "license": "CC0 1.0 Universal (public domain dedication), License.txt inside the original zip / Drive folder",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/ultimatemodularcharacters.html (Quaternius Ultimate Modular Men Pack)",
+      "downloaded_from": [
+        "https://drive.google.com/drive/folders/1USAAquX2JJWuA2m6zol0KUkFe3UkZ8zX -> Individual Characters/glTF (public Drive folder linked from quaternius.com)"
+      ],
+      "bytes": 946224,
+      "bbox_size_m": [
+        1.6755,
+        1.8831,
+        0.374
+      ],
+      "height_m": 1.883,
+      "meshes": [
+        {
+          "node": "Beach_Body",
+          "vertices": 5594,
+          "materials": [
+            "Skin",
+            "LightBrown"
+          ]
+        },
+        {
+          "node": "Beach_Feet",
+          "vertices": 1394,
+          "materials": [
+            "Skin",
+            "Red_Dark"
+          ]
+        },
+        {
+          "node": "Beach_Head",
+          "vertices": 4638,
+          "materials": [
+            "Skin",
+            "Eyebrows",
+            "Eye",
+            "Hair",
+            "Earrings"
+          ]
+        },
+        {
+          "node": "Beach_Legs",
+          "vertices": 1670,
+          "materials": [
+            "Skin",
+            "Red_Dark",
+            "White"
+          ]
+        }
+      ],
+      "skeleton": {
+        "armature_node": "CharacterArmature",
+        "root_bone": "Root",
+        "joint_count": 62
+      },
+      "animations": [
+        {
+          "name": "Death",
+          "duration_s": 1.067
+        },
+        {
+          "name": "HitRecieve",
+          "duration_s": 0.567
+        },
+        {
+          "name": "Idle",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Idle_Neutral",
+          "duration_s": 1.667
+        },
+        {
+          "name": "Interact",
+          "duration_s": 1.267
+        },
+        {
+          "name": "Roll",
+          "duration_s": 1.333
+        },
+        {
+          "name": "Run",
+          "duration_s": 0.8
+        },
+        {
+          "name": "Walk",
+          "duration_s": 1.333
+        },
+        {
+          "name": "Wave",
+          "duration_s": 1.667
+        }
+      ],
+      "needs": {
+        "idle": "Idle (alternative: Idle_Neutral)",
+        "walk": "Walk",
+        "run": "Run",
+        "wave": "Wave",
+        "drink_interact": "Interact",
+        "fall": "HitRecieve / Death",
+        "extra": "Roll",
+        "missing": "jump, sit, sit_down/stand_up, swim, lie/sleep, drink are NOT in these files. Either retarget the UAL clips with THREE.SkeletonUtils.retargetClip using bone_map_from_UAL (rest poses differ, so plain track renaming is not enough), or do procedural poses."
+      },
+      "bone_map_from_UAL": {
+        "root": "Root",
+        "pelvis": "Hips",
+        "spine_01": "Abdomen",
+        "spine_02": "Torso",
+        "spine_03": "Chest",
+        "neck_01": "Neck",
+        "Head": "Head",
+        "clavicle_l": "Shoulder.L",
+        "upperarm_l": "UpperArm.L",
+        "lowerarm_l": "LowerArm.L",
+        "hand_l": "Wrist.L",
+        "thigh_l": "UpperLeg.L",
+        "calf_l": "LowerLeg.L",
+        "foot_l": "Foot.L",
+        "index_01_l": "Index1.L",
+        "index_02_l": "Index2.L",
+        "index_03_l": "Index3.L",
+        "middle_01_l": "Middle1.L",
+        "middle_02_l": "Middle2.L",
+        "middle_03_l": "Middle3.L",
+        "ring_01_l": "Ring1.L",
+        "ring_02_l": "Ring2.L",
+        "ring_03_l": "Ring3.L",
+        "pinky_01_l": "Pinky1.L",
+        "pinky_02_l": "Pinky2.L",
+        "pinky_03_l": "Pinky3.L",
+        "thumb_01_l": "Thumb1.L",
+        "thumb_02_l": "Thumb2.L",
+        "thumb_03_l": "Thumb3.L",
+        "clavicle_r": "Shoulder.R",
+        "upperarm_r": "UpperArm.R",
+        "lowerarm_r": "LowerArm.R",
+        "hand_r": "Wrist.R",
+        "thigh_r": "UpperLeg.R",
+        "calf_r": "LowerLeg.R",
+        "foot_r": "Foot.R",
+        "index_01_r": "Index1.R",
+        "index_02_r": "Index2.R",
+        "index_03_r": "Index3.R",
+        "middle_01_r": "Middle1.R",
+        "middle_02_r": "Middle2.R",
+        "middle_03_r": "Middle3.R",
+        "ring_01_r": "Ring1.R",
+        "ring_02_r": "Ring2.R",
+        "ring_03_r": "Ring3.R",
+        "pinky_01_r": "Pinky1.R",
+        "pinky_02_r": "Pinky2.R",
+        "pinky_03_r": "Pinky3.R",
+        "thumb_01_r": "Thumb1.R",
+        "thumb_02_r": "Thumb2.R",
+        "thumb_03_r": "Thumb3.R"
+      }
+    }
+  ]
+}

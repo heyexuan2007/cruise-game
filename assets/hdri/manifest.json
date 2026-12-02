@@ -1,0 +1,35 @@
+[
+  {
+    "file": "day.hdr",
+    "id": "kloofendal_48d_partly_cloudy_puresky",
+    "resolution": "4k",
+    "purpose": "daytime ocean-horizon sky, soft partly cloudy midday",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+    "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/kloofendal_48d_partly_cloudy_puresky_4k.hdr",
+    "bytes": 20674857,
+    "md5_expected": "816340c969d2e60d659051d13ac3c4dc"
+  },
+  {
+    "file": "night.hdr",
+    "id": "kloppenheim_02_puresky",
+    "resolution": "2k",
+    "purpose": "clear moonlit night sky with stars",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/kloppenheim_02_puresky",
+    "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_02_puresky_2k.hdr",
+    "bytes": 5563538,
+    "md5_expected": "60bfe04a56522962933359cf4410f32c"
+  },
+  {
+    "file": "sunset.hdr",
+    "id": "kloppenheim_06_puresky",
+    "resolution": "2k",
+    "purpose": "sunset sky with clouds near horizon",
+    "license": "CC0",
+    "source": "https://polyhaven.com/a/kloppenheim_06_puresky",
+    "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_06_puresky_2k.hdr",
+    "bytes": 4434394,
+    "md5_expected": "590a829b3cf71216451655e601d542c6"
+  }
+]

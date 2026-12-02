@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海风号邮轮</title>
+<style>
+  :root{
+    --panel: rgba(16,28,48,.62);
+    --line: rgba(255,255,255,.16);
+    --ink: #f4f7fb;
+    --sub: #b9c7d8;
+    --accent: #ffb347;
+    --good: #5fe0a0;
+    --bad: #ff6b6b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d1b2e;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:var(--ink)}
+  canvas{display:block}
+  .hidden{display:none !important}
+  .panel{background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:14px}
+
+  #loc{position:fixed;left:16px;top:16px;padding:8px 14px;font-size:15px;letter-spacing:.5px}
+  #loc small{color:var(--sub);margin-left:6px}
+  #buffs{position:fixed;left:16px;top:58px;display:flex;flex-direction:column;gap:6px}
+  #buffs div{padding:5px 10px;font-size:13px}
+
+  #checklist{position:fixed;right:16px;top:16px;width:200px;padding:12px 14px}
+  #checklist h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;color:var(--accent)}
+  #checklist ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.75}
+  #checklist li{color:var(--sub);display:flex;gap:8px;align-items:center}
+  #checklist li i{width:15px;height:15px;border:1.5px solid var(--sub);border-radius:4px;display:inline-grid;place-items:center;font-style:normal;font-size:11px;flex:none}
+  #checklist li.done{color:var(--ink)}
+  #checklist li.done i{background:var(--good);border-color:var(--good);color:#0d1b2e}
+  #checklist li.done span{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.45)}
+
+  #prompt{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);padding:9px 18px;font-size:16px;
+    pointer-events:none;transition:opacity .15s}
+  #prompt b{display:inline-block;background:var(--accent);color:#1b1b1b;border-radius:6px;padding:0 8px;margin-right:8px}
+  #toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);padding:12px 22px;font-size:18px;
+    pointer-events:none;opacity:0;transition:opacity .3s;text-align:center;max-width:80vw}
+  #toast.show{opacity:1}
+
+  #mini{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:14px 20px;min-width:360px;text-align:center}
+  #mini .row{display:flex;justify-content:space-between;font-size:15px;margin-bottom:10px;gap:20px}
+  #mini .row b{color:var(--accent);font-size:20px}
+  #mini .hint{font-size:12.5px;color:var(--sub);margin-top:10px}
+  .meter{position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+  .meter .zone{position:absolute;top:0;bottom:0;background:var(--good);opacity:.85}
+  .meter .warn{position:absolute;top:0;bottom:0;background:var(--bad);opacity:.7}
+  .meter .needle{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 8px #fff}
+
+  #menu{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,10,20,.35)}
+  #menu .card{width:min(420px,92vw);padding:22px}
+  #menu h2{margin:0 0 4px;font-size:22px}
+  #menu p{margin:0 0 16px;color:var(--sub);font-size:14px}
+  #menuOpts{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  .opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .opt:hover{background:rgba(255,255,255,.14)}
+  .opt kbd{background:var(--accent);color:#1b1b1b;border-radius:5px;padding:1px 7px;font-weight:700;font-family:inherit}
+  .opt .t{font-size:15px}.opt .d{font-size:12.5px;color:var(--sub)}
+  button.ghost{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;cursor:pointer}
+
+  #start{position:fixed;inset:0;display:grid;place-items:center;
+    background:radial-gradient(ellipse at 50% 30%,rgba(255,190,120,.25),transparent 60%),linear-gradient(180deg,rgba(8,20,40,.55),rgba(8,20,40,.85))}
+  #start .card{width:min(520px,92vw);padding:30px 30px 26px;text-align:center}
+  #start .tag{color:var(--accent);letter-spacing:4px;font-size:13px}
+  #start h1{margin:8px 0 6px;font-size:34px}
+  #start p{color:var(--sub);margin:0 0 20px;font-size:15px}
+  .keys{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;text-align:left;font-size:13.5px;color:var(--sub);margin-bottom:22px}
+  .keys b{color:var(--ink);display:inline-block;min-width:64px}
+  #go{padding:12px 40px;font-size:17px;border:none;border-radius:12px;background:var(--accent);color:#1b1b1b;font-weight:700;cursor:pointer;font-family:inherit}
+  #go:disabled{opacity:.5;cursor:wait}
+
+  #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s}
+  #banner{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);padding:26px 40px;text-align:center}
+  #banner h2{margin:0 0 6px;font-size:30px;color:var(--accent)}
+  #banner p{margin:0;color:var(--sub)}
+
+  #arcade{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,0,12,.55)}
+  #arcade .frame{padding:14px;border-radius:16px;background:#14121c;border:2px solid #3a2f5a;box-shadow:0 0 40px rgba(150,90,255,.35)}
+  #arcade canvas{border-radius:8px;cursor:crosshair;width:min(720px,90vw);height:auto}
+  #arcade .bar{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#cdbfff;font-size:14px}
+  #arcade .bar button{padding:7px 16px;border-radius:8px;border:1px solid #5b4a8a;background:#241d3a;color:#e9e2ff;font:inherit;cursor:pointer}
+
+  @media (max-width:700px){
+    #checklist{width:150px;font-size:12px;padding:10px}
+    #mini{min-width:0;width:calc(100vw - 32px)}
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="loc" class="panel hidden"></div>
+<div id="buffs"></div>
+<div id="checklist" class="panel hidden"><h3>假期清单 <span id="cnt">0/9</span></h3><ul id="todo"></ul></div>
+<div id="prompt" class="panel" style="opacity:0"></div>
+<div id="toast" class="panel"></div>
+<div id="mini" class="panel hidden"></div>
+
+<div id="menu" class="hidden"><div class="card panel">
+  <h2 id="menuTitle"></h2><p id="menuSub"></p>
+  <div id="menuOpts"></div>
+  <button class="ghost" id="menuClose">先不了（Esc）</button>
+</div></div>
+
+<div id="arcade" class="hidden"><div class="frame">
+  <canvas id="arcadeCanvas" width="720" height="420"></canvas>
+  <div class="bar"><span id="arcadeInfo">海风杯 · 反应靶</span>
+    <span><button id="arcadeAgain">再来一局</button> <button id="arcadeQuit">离开（Esc）</button></span></div>
+</div></div>
+
+<div id="banner" class="panel hidden"><h2>完美假期！</h2><p>十个打卡点全部完成，船长为你鼓掌 👏</p></div>
+<div id="fade"></div>
+
+<div id="start"><div class="card panel">
+  <div class="tag">海风号 · 豪华邮轮</div>
+  <h1>欢迎登船</h1>
+  <p>三层甲板，十个打卡点。随便逛，把假期清单全部打上勾。</p>
+  <div class="keys">
+    <div><b>W A S D</b>走路</div><div><b>Shift</b>跑</div>
+    <div><b>空格</b>跳 / 上岸</div><div><b>E</b>互动</div>
+    <div><b>鼠标</b>转视角</div><div><b>滚轮</b>拉远拉近</div>
+    <div><b>Esc</b>退出小游戏</div><div><b>点画面</b>锁定鼠标</div>
+  </div>
+  <button id="go" disabled>正在加载…</button>
+</div></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

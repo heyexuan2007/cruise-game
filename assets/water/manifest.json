@@ -1,0 +1,50 @@
+[
+  {
+    "path": "water/waternormals.jpg",
+    "purpose": "tiling ocean normal map (three.js Water/Ocean)",
+    "bytes": 248813,
+    "px": [
+      1024,
+      1024
+    ],
+    "license": "MIT (three.js examples)",
+    "source": "https://github.com/mrdoob/three.js/blob/r160/examples/textures/waternormals.jpg",
+    "downloadUrl": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/waternormals.jpg"
+  },
+  {
+    "path": "water/Water_1_M_Normal.jpg",
+    "purpose": "water normal map 1 (three.js Water2)",
+    "bytes": 406361,
+    "px": [
+      512,
+      512
+    ],
+    "license": "MIT (three.js examples)",
+    "source": "https://github.com/mrdoob/three.js/blob/r160/examples/textures/water/Water_1_M_Normal.jpg",
+    "downloadUrl": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/water/Water_1_M_Normal.jpg"
+  },
+  {
+    "path": "water/Water_2_M_Normal.jpg",
+    "purpose": "water normal map 2 (three.js Water2)",
+    "bytes": 437899,
+    "px": [
+      512,
+      512
+    ],
+    "license": "MIT (three.js examples)",
+    "source": "https://github.com/mrdoob/three.js/blob/r160/examples/textures/water/Water_2_M_Normal.jpg",
+    "downloadUrl": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/water/Water_2_M_Normal.jpg"
+  },
+  {
+    "path": "water/Water_1_M_Flow.jpg",
+    "purpose": "flow map (three.js Water2)",
+    "bytes": 83387,
+    "px": [
+      1024,
+      1024
+    ],
+    "license": "MIT (three.js examples)",
+    "source": "https://github.com/mrdoob/three.js/blob/r160/examples/textures/water/Water_1_M_Flow.jpg",
+    "downloadUrl": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/water/Water_1_M_Flow.jpg"
+  }
+]

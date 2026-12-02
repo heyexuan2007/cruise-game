@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>海风号邮轮</title>
+<style>
+  :root{
+    --panel: rgba(14,24,40,.6);
+    --line: rgba(255,255,255,.16);
+    --ink: #f4f7fb;
+    --sub: #b9c7d8;
+    --accent: #ffb347;
+    --good: #5fe0a0;
+    --bad: #ff6b6b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d1b2e;overscroll-behavior:none;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:var(--ink);
+    -webkit-user-select:none;user-select:none}
+  canvas{display:block;touch-action:none}
+  .hidden{display:none !important}
+  .panel{background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:14px}
+
+  #loc{position:fixed;left:calc(16px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));padding:8px 14px;font-size:15px;letter-spacing:.5px}
+  #loc small{color:var(--sub);margin-left:6px}
+  #buffs{position:fixed;left:calc(16px + env(safe-area-inset-left));top:calc(58px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
+  #buffs div{padding:5px 10px;font-size:13px}
+
+  #checklist{position:fixed;right:calc(16px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));width:118px;padding:5px 8px;border-radius:8px;opacity:.9}
+  #checklist h3{margin:0 0 2px;font-size:11px;display:flex;justify-content:space-between;color:var(--accent);cursor:pointer}
+  #checklist ul{list-style:none;margin:0;padding:0;font-size:10px;line-height:1.4}
+  #checklist li{color:var(--sub);display:flex;gap:4px;align-items:center}
+  #checklist li i{width:9px;height:9px;border:1px solid var(--sub);border-radius:2px;display:inline-grid;place-items:center;font-style:normal;font-size:7px;flex:none}
+  #checklist li.done{color:var(--ink)}
+  #checklist li.done i{background:var(--good);border-color:var(--good);color:#0d1b2e}
+  #checklist li.done span{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.45)}
+  #checklist.folded ul{display:none}
+
+  #prompt{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);padding:9px 18px;font-size:16px;
+    pointer-events:none;transition:opacity .15s;white-space:nowrap}
+  #prompt b{display:inline-block;background:var(--accent);color:#1b1b1b;border-radius:6px;padding:0 8px;margin-right:8px}
+  #prompt b:empty{display:none}
+  #toast{position:fixed;left:50%;top:22%;transform:translateX(-50%);padding:12px 22px;font-size:18px;
+    pointer-events:none;opacity:0;transition:opacity .3s;text-align:center;max-width:86vw}
+  #toast.show{opacity:1}
+
+  #mini{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:14px 20px;min-width:360px;text-align:center}
+  #mini .row{display:flex;justify-content:space-between;font-size:15px;margin-bottom:10px;gap:20px}
+  #mini .row b{color:var(--accent);font-size:20px}
+  #mini .hint{font-size:12.5px;color:var(--sub);margin-top:10px}
+  .meter{position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+  .meter .zone{position:absolute;top:0;bottom:0;background:var(--good);opacity:.85}
+  .meter .warn{position:absolute;top:0;bottom:0;background:var(--bad);opacity:.7}
+  .meter .needle{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 8px #fff}
+
+  #menu{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,10,20,.35);z-index:20}
+  #menu .card{width:min(460px,92vw);max-height:86vh;overflow:auto;padding:22px}
+  #menu h2{margin:0 0 4px;font-size:22px}
+  #menu p{margin:0 0 16px;color:var(--sub);font-size:14px}
+  #menuOpts{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  .opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.06);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .opt:hover{background:rgba(255,255,255,.14)}
+  .opt kbd{background:var(--accent);color:#1b1b1b;border-radius:5px;padding:1px 7px;font-weight:700;font-family:inherit}
+  .opt .t{font-size:15px}.opt .d{font-size:12.5px;color:var(--sub)}
+  .opt .ic{margin-left:auto;font-size:22px}
+  button.ghost{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;cursor:pointer}
+
+  #start{position:fixed;inset:0;display:grid;place-items:center;z-index:30;
+    background:radial-gradient(ellipse at 50% 30%,rgba(255,190,120,.18),transparent 60%),linear-gradient(180deg,rgba(8,20,40,.35),rgba(8,20,40,.8))}
+  #start .card{width:min(520px,92vw);padding:30px 30px 26px;text-align:center}
+  #start .tag{color:var(--accent);letter-spacing:4px;font-size:13px}
+  #start h1{margin:8px 0 6px;font-size:34px}
+  #start p{color:var(--sub);margin:0 0 20px;font-size:15px}
+  .keys{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;text-align:left;font-size:13.5px;color:var(--sub);margin-bottom:22px}
+  .keys b{color:var(--ink);display:inline-block;min-width:64px}
+  .is-touch .keys.desk{display:none}
+  .keys.mob{display:none}
+  .is-touch .keys.mob{display:grid}
+  .loadwrap{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 0 8px}
+  #loadbar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ffd98a);transition:width .2s}
+  #loadtext{font-size:12px;color:var(--sub);margin-bottom:16px;min-height:16px}
+  #go{padding:12px 40px;font-size:17px;border:none;border-radius:12px;background:var(--accent);color:#1b1b1b;font-weight:700;cursor:pointer;font-family:inherit}
+  #go:disabled{opacity:.5;cursor:wait}
+
+  #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s;z-index:25}
+  #banner{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);padding:26px 40px;text-align:center;z-index:21}
+  #banner h2{margin:0 0 6px;font-size:30px;color:var(--accent)}
+  #banner p{margin:0;color:var(--sub)}
+
+  /* 触屏 */
+  #touch{position:fixed;inset:0;pointer-events:none;z-index:10}
+  #joy{position:fixed;left:calc(40px + env(safe-area-inset-left));bottom:calc(40px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;
+    background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);opacity:.55;transition:opacity .15s}
+  #joy.on{opacity:1}
+  #joyKnob{position:absolute;left:43px;top:43px;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 2px 10px rgba(0,0,0,.3)}
+  #tbtns{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;align-items:flex-end;gap:12px;pointer-events:auto}
+  .tbtn{min-width:66px;height:66px;padding:0 14px;border-radius:33px;border:2px solid rgba(255,255,255,.35);background:rgba(14,24,40,.55);
+    color:#fff;font:inherit;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .tbtn .i{font-size:20px}
+  .tbtn.big{min-width:82px;height:82px;border-radius:41px}
+  .tbtn.act{background:rgba(255,179,71,.9);color:#1b1b1b;border-color:#ffd98a;font-weight:700}
+  .tbtn.on{background:rgba(95,224,160,.8);color:#0d1b2e}
+  .tbtn.down{transform:scale(.92);filter:brightness(1.3)}
+  .tbtn.wide{min-width:120px}
+  .is-touch #prompt{bottom:auto;top:calc(70px + env(safe-area-inset-top))}
+  .is-touch #mini{bottom:auto;top:calc(64px + env(safe-area-inset-top));min-width:0;width:min(420px,calc(100vw - 32px));padding:10px 14px}
+  .is-touch #mini .hint{display:none}
+
+  @media (max-width:760px), (max-height:500px){
+    #checklist{width:104px;padding:4px 6px}
+    #checklist ul{font-size:9.5px;line-height:1.35}
+    #loc{font-size:13px;padding:6px 10px}
+    #toast{font-size:15px}
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="loc" class="panel hidden"></div>
+<div id="buffs"></div>
+<div id="checklist" class="panel hidden"><h3 onclick="this.parentNode.classList.toggle('folded')">假期清单 <span id="cnt">0/9</span></h3><ul id="todo"></ul></div>
+<div id="prompt" class="panel" style="opacity:0"></div>
+<div id="toast" class="panel"></div>
+<div id="mini" class="panel hidden"></div>
+
+<div id="touch" class="hidden">
+  <div id="joy"><div id="joyKnob"></div></div>
+  <div id="tbtns"></div>
+</div>
+
+<div id="menu" class="hidden"><div class="card panel">
+  <h2 id="menuTitle"></h2><p id="menuSub"></p>
+  <div id="menuOpts"></div>
+  <button class="ghost" id="menuClose">先不了（Esc）</button>
+</div></div>
+
+<div id="banner" class="panel hidden"><h2>完美假期！</h2><p>九个打卡点全部完成，船长为你鼓掌 👏</p></div>
+<div id="fade"></div>
+
+<div id="start"><div class="card panel">
+  <div class="tag">海风号 · 豪华邮轮</div>
+  <h1>欢迎登船</h1>
+  <p>三层甲板，九个打卡点。随便逛，把假期清单全部打上勾。</p>
+  <div class="keys desk">
+    <div><b>W A S D</b>走路</div><div><b>Shift</b>跑</div>
+    <div><b>空格</b>跳 / 上岸</div><div><b>E</b>互动</div>
+    <div><b>鼠标</b>转视角</div><div><b>滚轮</b>拉远拉近</div>
+    <div><b>Esc</b>退出小游戏</div><div><b>点画面</b>锁定鼠标</div>
+  </div>
+  <div class="keys mob">
+    <div><b>左下摇杆</b>走路</div><div><b>右侧滑动</b>转视角</div>
+    <div><b>橙色按钮</b>互动</div><div><b>双指</b>拉远拉近</div>
+  </div>
+  <div class="loadwrap"><div id="loadbar"></div></div>
+  <div id="loadtext">正在加载…</div>
+  <button id="go" disabled>正在加载…</button>
+</div></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
