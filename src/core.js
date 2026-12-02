@@ -65,7 +65,7 @@ if (TEX_CAP > 0) {
 }
 
 // ---------- 渲染器 ----------
-export const renderer = new THREE.WebGLRenderer({ antialias: HIGH, powerPreference: 'high-performance' });
+export const renderer = new THREE.WebGLRenderer({ antialias: URLP.get('aa') !== '0', /* 手机也开 MSAA：iPhone 的分块 GPU 上很便宜，锯齿改善最大 */ powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, HIGH ? 2 : 1.5)); // 手机起步 1.5，进游戏后 main.js 按帧率自动调
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;

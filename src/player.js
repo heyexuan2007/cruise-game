@@ -110,6 +110,20 @@ export const isIndoor = (p) => (p.y < 2.5 && p.z > -44 && p.z < 40) || (p.y >= 2
 // ---------- 行走模式 ----------
 export let currentInteract = null;
 let stepTimer = 0;
+// 走/跑/冲刺切换加回差和最短停留时间：速度在门槛附近抖动（帧率波动、摇杆半推）时不来回切动作
+let gait = 'idle', gaitHold = 0;
+const GAIT_UP = { idle: 0.35, walk: 2.7, run: 5.9 }, GAIT_DOWN = { walk: 0.2, run: 2.1, sprint: 5.2 };
+const GAIT_ORDER = ['idle', 'walk', 'run', 'sprint'];
+function gaitFor(hs, dt) {
+  gaitHold -= dt;
+  let i = GAIT_ORDER.indexOf(gait);
+  if (i < 3 && hs > GAIT_UP[GAIT_ORDER[i]]) i++;
+  else if (i > 0 && hs < GAIT_DOWN[GAIT_ORDER[i]]) i--;
+  const next = GAIT_ORDER[i];
+  // 停下来（idle）立刻响应；其它切换至少隔 0.35 秒
+  if (next !== gait && (gaitHold <= 0 || next === 'idle' || gait === 'idle')) { gait = next; gaitHold = 0.35; }
+  return gait;
+}
 function updateWalk(dt) {
   const mv = readMove();
   const f = new V3(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
@@ -123,7 +137,11 @@ function updateWalk(dt) {
   // 默认慢跑 4.4m/s；Shift / 跑步键 冲刺 6.8；摇杆推一半 = 走路
   const running = keys.ShiftLeft || keys.ShiftRight || input.run;
   let speed = water ? 2.2 : (running ? 6.8 : 4.4);
-  if (!water && mag < 0.6) speed = 1.7 / Math.max(mag, 0.2);
+  // 摇杆：推一点 = 走路 1.7m/s，推到 0.6–0.85 之间从走平滑过渡到跑（原来在 0.6 处直接跳，拇指停在附近时走/跑来回切，人物抽搐）
+  if (!water && mag < 0.85) {
+    const walkV = 1.7 * Math.min(1, mag / 0.2), t = clamp((mag - 0.6) / 0.25, 0, 1);
+    speed = lerp(walkV, speed * mag, t * t * (3 - 2 * t)) / Math.max(mag, 1e-3);
+  }
   if (buffs.speed > 0) speed *= 1.5;
   const k = player.onGround || water ? 10 : 2.5;
   player.vel.x = lerp(player.vel.x, dir.x * speed * mag, damp(k, dt));
@@ -156,10 +174,7 @@ function updateWalk(dt) {
     if (hs > 0.4) { avatar.play('swim'); avatar.root.position.y = cs ? POOL.water - 0.14 - cs.pelvis.y : POOL.water - 0.22; }
     else { avatar.play('tread'); avatar.root.position.y = ct ? POOL.water + 0.3 - ct.head.y : Math.max(player.pos.y, POOL.water - 1.42); }
   } else if (!player.onGround && player.airTime > 0.12) avatar.play(avatar.kind === 'skinned' ? 'fall' : (player.vel.y > 0 ? 'jump' : 'fall'));
-  else if (hs > 5.6) avatar.play('sprint');
-  else if (hs > 2.4) avatar.play('run');
-  else if (hs > 0.3) avatar.play('walk');
-  else avatar.play('idle');
+  else avatar.play(gaitFor(hs, dt));
   avatar.update(dt, { speed: hs });
   if (player.onGround && hs > 0.3 && !water) { stepTimer -= dt * hs; if (stepTimer < 0) { stepTimer = 1.5; sfx('step'); } }
 

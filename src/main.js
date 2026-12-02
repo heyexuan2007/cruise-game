@@ -81,7 +81,7 @@ function updateShadow() {
   sun.target.position.set(tx, f.y, tz);
   sun.position.set(tx, f.y, tz).addScaledVector(sunDir, 260);
   sun.target.updateMatrixWorld();
-  renderer.shadowMap.needsUpdate = (shadowFrame++ % (HIGH ? 2 : 3)) === 0; // 手机每 3 帧更新一次阴影
+  renderer.shadowMap.needsUpdate = HIGH ? (shadowFrame++ % 2) === 0 : true; // 手机每帧都更新：隔帧更新会让帧时间一长一短，跑动时看着一顿一顿
 }
 renderer.shadowMap.autoUpdate = false;
 
@@ -244,7 +244,7 @@ modes.loading = modes.intro;
 const clock = new THREE.Clock();
 let time = 0;
 // ---------- 手机自适应分辨率：流畅就调清楚，卡了就调低（只在低画质下，?dpr=2 可固定） ----------
-const DPR_MAX = Math.min(window.devicePixelRatio || 1, 2), DPR_MIN = Math.min(1.25, DPR_MAX);
+const DPR_MAX = Math.min(window.devicePixelRatio || 1, 2), DPR_MIN = Math.min(1, DPR_MAX); // 开了 MSAA，1 倍也不会很毛
 const DPR_FIX = +URLP.get('dpr') || 0;
 const dyn = { t: 0, n: 0, cool: 2, pr: renderer.getPixelRatio() };
 if (!HIGH && DPR_FIX) { dyn.pr = Math.min(DPR_FIX, window.devicePixelRatio || 1); renderer.setPixelRatio(dyn.pr); }
