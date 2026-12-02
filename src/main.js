@@ -81,7 +81,7 @@ function updateShadow() {
   sun.target.position.set(tx, f.y, tz);
   sun.position.set(tx, f.y, tz).addScaledVector(sunDir, 260);
   sun.target.updateMatrixWorld();
-  renderer.shadowMap.needsUpdate = (shadowFrame++ % 2) === 0;
+  renderer.shadowMap.needsUpdate = (shadowFrame++ % (HIGH ? 2 : 3)) === 0; // 手机每 3 帧更新一次阴影
 }
 renderer.shadowMap.autoUpdate = false;
 
@@ -94,7 +94,7 @@ function perfTick(dt) {
   pfT += dt; pfN++;
   if (pfT < 0.5) return;
   const i = renderer.info.render;
-  perfEl.textContent = `fps ${Math.round(pfN / pfT)}  calls ${i.calls}  tris ${(i.triangles / 1e6).toFixed(2)}M\n` + Object.entries(areaGroups).map(([k, g]) => `${g.visible ? '●' : '○'}${k}`).join(' ');
+  perfEl.textContent = `fps ${Math.round(pfN / pfT)}  dpr ${renderer.getPixelRatio()}  calls ${i.calls}  tris ${(i.triangles / 1e6).toFixed(2)}M\n` + Object.entries(areaGroups).map(([k, g]) => `${g.visible ? '●' : '○'}${k}`).join(' ');
   pfT = 0; pfN = 0;
 }
 function sceneTris() {
@@ -243,6 +243,24 @@ modes.loading = modes.intro;
 
 const clock = new THREE.Clock();
 let time = 0;
+// ---------- 手机自适应分辨率：流畅就调清楚，卡了就调低（只在低画质下，?dpr=2 可固定） ----------
+const DPR_MAX = Math.min(window.devicePixelRatio || 1, 2), DPR_MIN = Math.min(1.25, DPR_MAX);
+const DPR_FIX = +URLP.get('dpr') || 0;
+const dyn = { t: 0, n: 0, cool: 2, pr: renderer.getPixelRatio() };
+if (!HIGH && DPR_FIX) { dyn.pr = Math.min(DPR_FIX, window.devicePixelRatio || 1); renderer.setPixelRatio(dyn.pr); }
+function adaptRes(rdt) {
+  if (HIGH || DPR_FIX || document.hidden) return;
+  const md = getMode(); if (md === 'loading' || md === 'intro') return;
+  if (rdt > 0.25) { dyn.t = 0; dyn.n = 0; return; } // 卡顿尖峰（切区域、加载）不算
+  dyn.t += rdt; dyn.n++;
+  if (dyn.t < 1.5) return;
+  const fps = dyn.n / dyn.t; dyn.t = 0; dyn.n = 0;
+  if (dyn.cool > 0) { dyn.cool--; return; }
+  let pr = dyn.pr;
+  if (fps < 42 && pr > DPR_MIN) pr = Math.max(DPR_MIN, +(pr - 0.25).toFixed(2));
+  else if (fps > 56 && pr < DPR_MAX) pr = Math.min(DPR_MAX, +(pr + 0.125).toFixed(3));
+  if (pr !== dyn.pr) { dyn.pr = pr; renderer.setPixelRatio(pr); dyn.cool = 1; }
+}
 function frame(dt, render = true) {
   time += dt;
   const m = modes[getMode()];
@@ -260,7 +278,9 @@ let lastRAF = performance.now();
 function loop() {
   requestAnimationFrame(loop);
   lastRAF = performance.now();
-  frame(Math.min(clock.getDelta(), 0.1));
+  const rdt = clock.getDelta();
+  adaptRes(rdt);
+  frame(Math.min(rdt, 0.1));
 }
 loop();
 

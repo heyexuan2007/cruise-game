@@ -66,10 +66,10 @@ if (TEX_CAP > 0) {
 
 // ---------- 渲染器 ----------
 export const renderer = new THREE.WebGLRenderer({ antialias: HIGH, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, HIGH ? 2 : 1.25));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, HIGH ? 2 : 1.5)); // 手机起步 1.5，进游戏后 main.js 按帧率自动调
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = HIGH ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap; // 手机用便宜一档的软阴影
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 document.body.prepend(renderer.domElement);
