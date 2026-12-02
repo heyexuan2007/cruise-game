@@ -71,6 +71,7 @@ function cullAreas() {
 
 // ---------- 阴影：只罩住镜头附近，隔帧更新 ----------
 let shadowFrame = 0;
+const SHADOW_EVERY = Math.max(1, +URLP.get('sh') || (HIGH ? 2 : 1)); // ?sh=3 = 每 3 帧更新一次阴影
 function updateShadow() {
   if (!sun) return;
   const sc = sun.shadow.camera, R = HIGH ? 42 : 30;
@@ -81,7 +82,7 @@ function updateShadow() {
   sun.target.position.set(tx, f.y, tz);
   sun.position.set(tx, f.y, tz).addScaledVector(sunDir, 260);
   sun.target.updateMatrixWorld();
-  renderer.shadowMap.needsUpdate = HIGH ? (shadowFrame++ % 2) === 0 : true; // 手机每帧都更新：隔帧更新会让帧时间一长一短，跑动时看着一顿一顿
+  renderer.shadowMap.needsUpdate = (shadowFrame++ % SHADOW_EVERY) === 0; // 手机每帧都更新：隔帧更新会让帧时间一长一短，跑动时看着一顿一顿
 }
 renderer.shadowMap.autoUpdate = false;
 
@@ -256,9 +257,15 @@ function adaptRes(rdt) {
   if (dyn.t < 1.5) return;
   const fps = dyn.n / dyn.t; dyn.t = 0; dyn.n = 0;
   if (dyn.cool > 0) { dyn.cool--; return; }
+  if (dyn.noDrop > 0) dyn.noDrop--;
   let pr = dyn.pr;
-  if (fps < 42 && pr > DPR_MIN) pr = Math.max(DPR_MIN, +(pr - 0.25).toFixed(2));
-  else if (fps > 56 && pr < DPR_MAX) pr = Math.min(DPR_MAX, +(pr + 0.125).toFixed(3));
+  if (dyn.probe) {
+    // 上次降了分辨率：帧率没明显变好，说明瓶颈不在像素（CPU、顶点、阴影或系统锁了帧率），降了白降 → 调回去，20 秒内不再降
+    if (fps < dyn.probe.fps * 1.12) { pr = dyn.probe.pr; dyn.noDrop = 13; }
+    dyn.probe = null;
+  } else if (fps < 42 && pr > DPR_MIN && !(dyn.noDrop > 0)) {
+    dyn.probe = { pr, fps }; pr = Math.max(DPR_MIN, +(pr - 0.25).toFixed(2));
+  } else if (fps > 56 && pr < DPR_MAX) pr = Math.min(DPR_MAX, +(pr + 0.125).toFixed(3));
   if (pr !== dyn.pr) { dyn.pr = pr; renderer.setPixelRatio(pr); dyn.cool = 1; }
 }
 function frame(dt, render = true) {
