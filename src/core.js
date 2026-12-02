@@ -434,10 +434,13 @@ export function snapCam(pos, look) { camera.position.copy(pos); camLook.copy(loo
 // ---------- 射线 ----------
 export const raycaster = new THREE.Raycaster();
 const DOWN = new V3(0, -1, 0);
-const _o = new V3();
+const _o = new V3(), _gHits = [];
 /** 从 (x, y+up, z) 向下找可站立表面，返回高度或 -100 */
 export function groundAt(x, y, z, up = 0.75) {
   raycaster.set(_o.set(x, y + up, z), DOWN); raycaster.far = 80;
-  const h = raycaster.intersectObjects(world.walkables, false);
-  return h.length ? h[0].point.y : -100;
+  _gHits.length = 0;   // 复用结果数组（每帧都要调，少点垃圾）
+  const h = raycaster.intersectObjects(world.walkables, false, _gHits);
+  const y0 = h.length ? h[0].point.y : -100;
+  _gHits.length = 0;
+  return y0;
 }

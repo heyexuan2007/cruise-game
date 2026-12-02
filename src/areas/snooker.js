@@ -4932,6 +4932,7 @@ const _frus = new THREE.Frustum(), _frusM = new THREE.Matrix4();
 let portalOn = false, portalGrp = null;
 function portalVisible() {
   if (getMode() === 'loading') return true; // 预热时整组都要画，把材质编译好
+  if (!HIGH) return false;                  // 手机：main.js 的门洞剔除已经处理（最多隔两道门，只画门洞里看得到的）
   const p = camera.position;
   if (p.y < -2 || p.y > CEIL + 0.2 || Math.abs(p.x) > 14.2) return false;
   let door = null;

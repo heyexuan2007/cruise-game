@@ -61,8 +61,83 @@ function angleLerp(a, b, t) { let d = b - a; while (d > Math.PI) d -= Math.PI * 
 export const inPoolRect = (p) => p.x > POOL.x1 && p.x < POOL.x2 && p.z > POOL.z1 && p.z < POOL.z2;
 export const inPool = (p) => inPoolRect(p) && p.y > 3 && p.y < POOL.water - 0.45;
 
+// ---------- 镜头遮挡射线（加速版，结果和 raycaster.intersectObjects(camBlockers) 一样） ----------
+// 挡镜头的墙 / 楼板 / 船壳有两万多个三角形，原来每帧 3 条射线要把大网格的三角形全测一遍（手机上要好几毫秒）。
+// 这里把每个网格的三角形转成世界坐标、每 32 个一组算包围盒，射线只测碰得到的组；网格动了 / 改了顶点就重建。
+const CAM_CH = 32;
+const camCache = new WeakMap();
+const _ta = new V3(), _tb = new V3(), _tc = new V3(), _tp = new V3(), _tv = new V3(), _tn = new THREE.Matrix3();
+function sameMat(a, e) { for (let i = 0; i < 16; i++) if (a[i] !== e[i]) return false; return true; }
+function camData(m) {
+  const g = m.geometry, pa = g && g.attributes.position;
+  if (!pa) return null;
+  let d = camCache.get(m);
+  const iv = g.index ? g.index.version : -1;
+  if (d && d.geo === g && d.pa === pa && d.pv === pa.version && d.iv === iv && sameMat(d.mw, m.matrixWorld.elements)) return d;
+  const idx = g.index, n = idx ? idx.count : pa.count, nt = Math.floor(n / 3);
+  const tris = new Float32Array(nt * 9), nc = Math.ceil(nt / CAM_CH), boxes = new Float32Array(nc * 6);
+  const mw = m.matrixWorld, flip = mw.determinant() < 0;
+  for (let t = 0; t < nt; t++) {
+    const a = idx ? idx.getX(t * 3) : t * 3, b = idx ? idx.getX(t * 3 + 1) : t * 3 + 1, c = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+    _ta.fromBufferAttribute(pa, a).applyMatrix4(mw); _tb.fromBufferAttribute(pa, flip ? c : b).applyMatrix4(mw); _tc.fromBufferAttribute(pa, flip ? b : c).applyMatrix4(mw);
+    _ta.toArray(tris, t * 9); _tb.toArray(tris, t * 9 + 3); _tc.toArray(tris, t * 9 + 6);
+  }
+  for (let k = 0; k < nc; k++) {
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let t = k * CAM_CH; t < Math.min(nt, (k + 1) * CAM_CH); t++) for (let v = 0; v < 3; v++) {
+      const o = t * 9 + v * 3, x = tris[o], y = tris[o + 1], z = tris[o + 2];
+      if (x < x0) x0 = x; if (y < y0) y0 = y; if (z < z0) z0 = z; if (x > x1) x1 = x; if (y > y1) y1 = y; if (z > z1) z1 = z;
+    }
+    boxes[k * 6] = x0; boxes[k * 6 + 1] = y0; boxes[k * 6 + 2] = z0; boxes[k * 6 + 3] = x1; boxes[k * 6 + 4] = y1; boxes[k * 6 + 5] = z1;
+  }
+  d = { geo: g, pa, pv: pa.version, iv, mw: Float64Array.from(mw.elements), tris, boxes, nt, nc };
+  camCache.set(m, d);
+  return d;
+}
+/** 线段 [0, far] 和轴对齐盒子相交（slab 法） */
+function segBox(o, inv, far, b, k) {
+  let t0 = 0, t1 = far;
+  for (let a = 0; a < 3; a++) {
+    const lo = (b[k + a] - o[a]) * inv[a], hi = (b[k + 3 + a] - o[a]) * inv[a];
+    const n = lo < hi ? lo : hi, f = lo < hi ? hi : lo;
+    if (n > t0) t0 = n; if (f < t1) t1 = f;
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+const _ro = [0, 0, 0], _rinv = [0, 0, 0];
+/** 从 origin 沿 dir（单位向量）到 far，最近的挡镜头距离；没有返回 Infinity */
+function camRayDist(origin, dir, far) {
+  raycaster.set(origin, dir); raycaster.far = far;
+  const ray = raycaster.ray;
+  _ro[0] = origin.x; _ro[1] = origin.y; _ro[2] = origin.z;
+  _rinv[0] = 1 / dir.x; _rinv[1] = 1 / dir.y; _rinv[2] = 1 / dir.z;
+  let best = Infinity;
+  for (const m of world.camBlockers) {
+    if (!m.layers.test(raycaster.layers)) continue;
+    if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || Array.isArray(m.material) || (m.geometry.morphAttributes && m.geometry.morphAttributes.position)) {
+      const h = raycaster.intersectObject(m, false); if (h.length && h[0].distance < best) best = h[0].distance; continue;
+    }
+    const d = camData(m); if (!d) continue;
+    const side = m.material.side, cull = side === THREE.FrontSide, back = side === THREE.BackSide;
+    const { tris, boxes } = d;
+    for (let k = 0; k < d.nc; k++) {
+      if (!segBox(_ro, _rinv, Math.min(far, best), boxes, k * 6)) continue;
+      for (let t = k * CAM_CH, te = Math.min(d.nt, (k + 1) * CAM_CH); t < te; t++) {
+        _ta.fromArray(tris, t * 9); _tb.fromArray(tris, t * 9 + 3); _tc.fromArray(tris, t * 9 + 6);
+        const p = back ? ray.intersectTriangle(_tc, _tb, _ta, true, _tp) : ray.intersectTriangle(_ta, _tb, _tc, cull, _tp);
+        if (!p) continue;
+        const dist = origin.distanceTo(p);
+        if (dist <= far && dist < best) best = dist;
+      }
+    }
+  }
+  return best;
+}
+
 // ---------- 镜头 ----------
-const _t = new V3(), _d = new V3();
+const _t = new V3(), _d = new V3(), _ro3 = new V3(), _cp = new V3(), _cl = new V3();
+const CAM_OY = [0, 0.3, -0.3];
 export function followCam(dt, opts = {}) {
   const h = opts.height ?? (player.inWater ? 1.05 : 1.55);
   const src = opts.target || player.pos;
@@ -70,14 +145,13 @@ export function followCam(dt, opts = {}) {
   const cp = Math.cos(cam.pitch);
   _d.set(Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp);
   let d = cam.dist;
-  for (const oy of [0, 0.3, -0.3]) {
-    raycaster.set(_t.clone().add(new V3(0, oy, 0)), _d); raycaster.far = cam.dist + 0.3;
-    const hits = raycaster.intersectObjects(world.camBlockers, false);
-    if (hits.length) d = Math.min(d, Math.max(0.4, hits[0].distance - 0.3));
+  for (let i = 0; i < 3; i++) {
+    const hit = camRayDist(_ro3.set(_t.x, _t.y + CAM_OY[i], _t.z), _d, cam.dist + 0.3);
+    if (hit < Infinity) d = Math.min(d, Math.max(0.4, hit - 0.3));
   }
   cam.cur = d < cam.cur ? lerp(cam.cur, d, damp(25, dt)) : lerp(cam.cur, d, damp(4, dt));
-  const pos = _t.clone().addScaledVector(_d, cam.cur);
-  if (opts.smooth) smoothCam(pos, _t.clone(), dt, opts.smooth); else snapCam(pos, _t.clone());
+  _cp.copy(_t).addScaledVector(_d, cam.cur);
+  if (opts.smooth) smoothCam(_cp, _cl.copy(_t), dt, opts.smooth); else snapCam(_cp, _cl.copy(_t));
   if (avatar) avatar.root.visible = cam.cur > 0.7;
 }
 function camLookHandler(dx, dy) {
@@ -124,11 +198,12 @@ function gaitFor(hs, dt) {
   if (next !== gait && (gaitHold <= 0 || next === 'idle' || gait === 'idle')) { gait = next; gaitHold = 0.35; }
   return gait;
 }
+const _wf = new V3(), _wr = new V3(), _wdir = new V3();
 function updateWalk(dt) {
   const mv = readMove();
-  const f = new V3(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
-  const r = new V3(Math.cos(cam.yaw), 0, -Math.sin(cam.yaw));
-  const dir = new V3().addScaledVector(f, mv.y).addScaledVector(r, mv.x);
+  const f = _wf.set(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
+  const r = _wr.set(Math.cos(cam.yaw), 0, -Math.sin(cam.yaw));
+  const dir = _wdir.set(0, 0, 0).addScaledVector(f, mv.y).addScaledVector(r, mv.x);
   const mag = Math.min(1, dir.length()); if (mag > 0) dir.normalize();
   const water = inPool(player.pos);
   player.inWater = water;
@@ -454,9 +529,15 @@ export function splash(pos, n, spd, colors = [0xffffff, 0xd8f4ff], up = 1) {
     parts.push({ p: pos.clone(), v: new V3(Math.cos(a) * r, (0.5 + Math.random() * 0.5) * spd * up, Math.sin(a) * r), life: 0.6 + Math.random() * 0.6, max: 1.2, s: 0.6 + Math.random(), col: colors[Math.floor(Math.random() * colors.length)] });
   }
 }
+let lastParts = 0;
 onUpdate((dt) => {
+  // 没有水花时什么都不用做（原来每帧都把 500 个实例矩阵重新上传一遍）
+  if (!parts.length && !lastParts) { pMesh.visible = false; return; }
+  pMesh.visible = true;
   for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.v.y -= 9.8 * dt; p.p.addScaledVector(p.v, dt); p.life -= dt; if (p.life <= 0) parts.splice(i, 1); }
-  for (let i = 0; i < PMAX; i++) {
+  const upto = Math.max(parts.length, lastParts); lastParts = parts.length;
+  pMesh.count = Math.max(1, upto);
+  for (let i = 0; i < upto; i++) {
     const p = parts[i];
     if (p) { const k = p.s * clamp(p.life / p.max, 0, 1); _m.compose(p.p, _q, _s.set(k, k, k)); pMesh.setColorAt(i, _c.set(p.col)); } else _m.makeScale(0, 0, 0);
     pMesh.setMatrixAt(i, _m);

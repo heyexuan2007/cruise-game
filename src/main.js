@@ -16,6 +16,7 @@ import { buildShip } from './ship.js';
 import { initPlayer, player, cam, actions, avatar } from './player.js';
 import { loadCharacterBase } from './avatar.js';
 import { ROOMS, CEIL, POOL } from './layout.js';
+import { BATCH_ON, batchStatic, updateBatches, batchInfo, occlusionCull, setFarDetail } from './batch.js';
 
 const ALL_AREAS = ['bar', 'snooker', 'cabins', 'restaurant', 'pooldeck', 'sportsdeck'];
 export const AREAS = URLP.get('only') ? URLP.get('only').split(',').filter((a) => ALL_AREAS.includes(a)) : ALL_AREAS;
@@ -35,6 +36,62 @@ const shirtTex = canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = '#fff6c8'; g.beginPath(); g.arc(x, y, r * 0.18, 0, 7); g.fill();
   }
 });
+
+// ---------- 渲染列表排序不分配内存 ----------
+// three 每帧用 Array.prototype.sort 给不透明/透明列表排序，V8 每次都会新建一个工作数组（实测每帧十几到二十几 KB 垃圾，
+// 攒多了就是一次 GC 停顿 = 帧时间尖峰）。换成同一个比较函数的归并排序（稳定、复用缓冲区）。
+// 比较函数和 three r160 的 painterSortStable / reversePainterSortStable 一字不差，而且最后按 id 比，是全序 → 排出来的顺序和原来完全一样（桌面画面不变）。
+function painterSort(a, b) {
+  if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder;
+  if (a.renderOrder !== b.renderOrder) return a.renderOrder - b.renderOrder;
+  if (a.material.id !== b.material.id) return a.material.id - b.material.id;
+  if (a.z !== b.z) return a.z - b.z;
+  return a.id - b.id;
+}
+function reversePainterSort(a, b) {
+  if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder;
+  if (a.renderOrder !== b.renderOrder) return a.renderOrder - b.renderOrder;
+  if (a.z !== b.z) return b.z - a.z;
+  return a.id - b.id;
+}
+const _sortTmp = [];
+function sortInPlace(a, cmp) {
+  const n = a.length, RUN = 12;
+  for (let lo = 0; lo < n; lo += RUN) {
+    const hi = Math.min(lo + RUN, n);
+    for (let i = lo + 1; i < hi; i++) { const x = a[i]; let j = i - 1; while (j >= lo && cmp(a[j], x) > 0) { a[j + 1] = a[j]; j--; } a[j + 1] = x; }
+  }
+  if (n <= RUN) return;
+  while (_sortTmp.length < n) _sortTmp.push(null);
+  let src = a, dst = _sortTmp;
+  for (let w = RUN; w < n; w *= 2) {
+    for (let lo = 0; lo < n; lo += 2 * w) {
+      const mid = Math.min(lo + w, n), hi = Math.min(lo + 2 * w, n);
+      let i = lo, j = mid, k = lo;
+      while (i < mid && j < hi) dst[k++] = cmp(src[j], src[i]) < 0 ? src[j++] : src[i++];
+      while (i < mid) dst[k++] = src[i++];
+      while (j < hi) dst[k++] = src[j++];
+    }
+    const t = src; src = dst; dst = t;
+  }
+  if (src !== a) for (let i = 0; i < n; i++) a[i] = src[i];
+  for (let i = 0; i < n; i++) _sortTmp[i] = null;   // 不留着渲染项的引用
+}
+if (URLP.get('nsort') !== '0') {
+  const rl = renderer.renderLists, rlGet = rl.get.bind(rl);
+  rl.get = function (s, level) {
+    const l = rlGet(s, level);
+    if (!l.__ns) {
+      l.__ns = true;
+      l.sort = (co, ct) => {
+        if (l.opaque.length > 1) sortInPlace(l.opaque, co || painterSort);
+        if (l.transmissive.length > 1) sortInPlace(l.transmissive, ct || reversePainterSort);
+        if (l.transparent.length > 1) sortInPlace(l.transparent, ct || reversePainterSort);
+      };
+    }
+    return l;
+  };
+}
 
 const areaModules = {};
 const areaGroups = {};
@@ -64,9 +121,96 @@ const CULL = {
   pooldeck: (p) => !insideDeck1(p), // 餐厅玻璃前墙正对泳池，在餐厅里也要画
   sportsdeck: (p) => !insideDeck1(p),
 };
+// 手机再严一点：1 层的房间只画镜头所在的房间和隔一道门的相邻房间（再往后要穿过两道门、几十米远，只露出门洞里一小块）
+const D1_ROOM = { bar: 1, snooker: 2, cabins: 3 };
+
+function d1Zone(p) {
+  if (p.y > CEIL + 0.2 || Math.abs(p.x) > 14.2 || inPoolBasin(p)) return -1;
+  return p.z < -44 ? 0 : p.z < -24.5 ? 1 : p.z < 6 ? 2 : p.z < 40 ? 3 : 4;
+}
+// ---------- 手机：遮挡剔除（batch.js occlusionCull，只看包围球，保守） ----------
+//  ① 1 层的房间之间只有 x=-2..2、高 2.7m 的门洞：隔壁（最多隔两道门）的房间只画透过门洞看得到的东西，门洞不在画面里就整间不画
+//  ② 楼板边挡视线：站在 1 层船尾 / 船头露天平台上，2 层楼板挡住了 2、3 层甲板上的大部分东西；站在 2 层泳池甲板上，3 层楼板挡住了 3 层上的矮东西；
+//     餐厅里看不到天花板上面（3 层）；3 层甲板上看不到脚下的餐厅
+const DOOR_Z = [-44, -24.5, 6, 40];      // 第 i 道门在 zone i 和 i+1 之间（layout.js DOORS）
+const DX = 2.12, DY0 = -0.05, DY1 = 2.82; // 门洞（留 12cm 余量）
+const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _pbox = new THREE.Box3();
+const _q = [new V3(), new V3(), new V3(), new V3()], _pctr = new V3(), _ea = new V3(), _eb = new V3(), _eh = new V3();
+const OCC = {};
+for (const a of ALL_AREAS) OCC[a] = { g: Array.from({ length: 8 }, () => new THREE.Plane()), p: Array.from({ length: 8 }, () => new THREE.Plane()), nG: 0, nP: 0 };
+let frOK = false;
+function camFrustum() {
+  if (!frOK) { camera.updateMatrixWorld(); _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _fr.setFromProjectionMatrix(_pm); frOK = true; }
+  return _fr;
+}
+const gate = (o, nx, ny, nz, c) => { const pl = o.g[o.nG++]; pl.normal.set(nx, ny, nz); pl.constant = c; };
+/** 门 i 在画面里？顺便把镜头→门洞四边的平面写进 o.p */
+function doorPlanes(o, i, p) {
+  const dz = DOOR_Z[i];
+  _pbox.min.set(-DX, DY0, dz - 0.2); _pbox.max.set(DX, DY1, dz + 0.2);
+  if (!camFrustum().intersectsBox(_pbox)) return false;
+  _q[0].set(-DX, DY0, dz); _q[1].set(DX, DY0, dz); _q[2].set(DX, DY1, dz); _q[3].set(-DX, DY1, dz);
+  _pctr.set(0, (DY0 + DY1) / 2, dz);
+  for (let k = 0; k < 4; k++) {
+    const pl = o.p[o.nP++].setFromCoplanarPoints(p, _q[k], _q[(k + 1) & 3]);
+    if (pl.distanceToPoint(_pctr) < 0) pl.negate();
+  }
+  return true;
+}
+/** 1 层房间 room，镜头在 zone：返回 false = 整间不画；true = 画（o.nG/o.nP 填好，nG=0 表示不剔） */
+function roomOcc(o, zone, room, p) {
+  const d = Math.abs(zone - room), sign = room > zone ? 1 : -1;
+  if (d > 2) return false;
+  const near = sign > 0 ? zone : zone - 1, far = sign > 0 ? room - 1 : room;   // 门的序号
+  const nearZ = DOOR_Z[near];
+  if ((p.z - nearZ) * sign > -0.4) { if (d === 1) return true; }               // 镜头就在门口：这间不剔
+  else if (!doorPlanes(o, near, p)) return false;
+  if (d === 2 && !doorPlanes(o, far, p)) return false;
+  if (!o.nP) return true;
+  const fz = DOOR_Z[far];
+  if (sign > 0) gate(o, 0, 0, -1, fz); else gate(o, 0, 0, 1, -fz);              // 整个在（远的那道）门后面
+  return true;
+}
+/** 楼板边 (y=ye, z=ze) 挡视线：toPos=true 表示被挡的东西在 z > ze 一侧 */
+function edgeOcc(o, p, ye, ze, toPos, yMin, hw = 13.9) {
+  if (Math.abs(p.y - ye) < 0.02 && Math.abs(p.z - ze) < 0.02) return;
+  _ea.set(-1, ye, ze); _eb.set(1, ye, ze); _eh.set(0, ye + 50, ze);
+  const pl = o.g[o.nG++].setFromCoplanarPoints(p, _ea, _eb);
+  if (pl.distanceToPoint(_eh) < 0) pl.negate();                                 // 视线以上是看得见的一侧
+  if (toPos) gate(o, 0, 0, -1, ze); else gate(o, 0, 0, 1, -ze);
+  // 左右：视线穿过挡板所在平面 z=ze 时要落在 |x|<hw 以内 —— 用“镜头 + 挡板左/右竖边”两个平面（朝外为正）
+  for (const sx of [-1, 1]) {
+    _ea.set(sx * hw, ye, ze); _eb.set(sx * hw, ye - 1, ze); _eh.set(0, ye, ze);
+    const sp = o.g[o.nG++].setFromCoplanarPoints(p, _ea, _eb);
+    if (sp.distanceToPoint(_eh) > 0) sp.negate();
+  }
+  gate(o, 0, -1, 0, yMin);                                                      // 整个在下面那层的天花以上
+}
+const UPPER = { pooldeck: 1, sportsdeck: 1, restaurant: 1 };
 function cullAreas() {
   const p = camera.position;
-  for (const a in areaGroups) { const f = CULL[a]; areaGroups[a].visible = f ? f(p) : true; }
+  const zone = HIGH ? -1 : d1Zone(p);
+  frOK = false;
+  if (!HIGH) setFarDetail(outsideHull(p) && Math.hypot(p.x, p.y - 5, p.z - 5) > 75);
+  const inHull = Math.abs(p.x) < 13.5;
+  for (const a in areaGroups) {
+    const f = CULL[a];
+    let v = f ? f(p) : true;
+    const o = OCC[a]; o.nG = 0; o.nP = 0;
+    if (!HIGH && v) {
+      if (zone >= 0 && D1_ROOM[a] !== undefined && zone !== D1_ROOM[a]) v = roomOcc(o, zone, D1_ROOM[a], p);
+      else if (UPPER[a] && inHull) {
+        if (zone === 0) edgeOcc(o, p, 5, -44, true, 4.6);                       // 船尾平台：2 层楼板边
+        else if (zone === 4) edgeOcc(o, p, 10, 40, false, 4.6, 13.5);           // 船头平台：餐厅前脸（ship.js buildSuperstructure，y 4.6–10 实心，z 40 起）
+        else if (a === 'sportsdeck' && p.y > 4.6 && p.y < 9.9 && p.z < 9.9) edgeOcc(o, p, 9.95, 10, true, 9.6);   // 2 层泳池甲板看 3 层
+        else if (a === 'sportsdeck' && insideRestaurant(p) && p.z > 10.5) { gate(o, 0, -1, 0, 9.7); gate(o, 0, 0, -1, 10.3); gate(o, 1, 0, 0, -13.6); gate(o, -1, 0, 0, -13.6); }
+        else if (a === 'restaurant' && p.y > 10.05 && p.z > 10.3) {   // 3 层楼板 + 船头那头的 2 层前脸（实心到 y=10）挡住
+          gate(o, 0, 1, 0, -9.55); gate(o, 0, 0, -1, 10.25); gate(o, 1, 0, 0, -13.6); gate(o, -1, 0, 0, -13.6); }
+      }
+    }
+    areaGroups[a].visible = v;
+    if (!HIGH && v) occlusionCull(areaGroups[a], o.g, o.nG, o.p, o.nP);
+  }
 }
 
 // ---------- 阴影：只罩住镜头附近，隔帧更新 ----------
@@ -113,7 +257,9 @@ async function boot() {
   try { await loadCharacterBase(); } catch (e) { console.warn(e); }
   initPlayer({ shirtMat: new THREE.MeshStandardMaterial({ map: shirtTex, roughness: 0.8 }), shirtTex });
   setLoading(0.08, '建造船体…');
+  const preShip = new Set(scene.children);
   buildShip();
+  const shipObjs = scene.children.filter((c) => !preShip.has(c) && !c.isLight);
   for (const a of AREAS) {
     setLoading(0.1 + AREAS.indexOf(a) * 0.05, `布置 ${a}…`);
     try {
@@ -142,6 +288,15 @@ async function boot() {
     };
     tick();
   });
+  if (!HIGH) singlePassTransparent();
+  // 手机：静态网格合批（必须在预热之前：原网格不再上传显卡）
+  if (BATCH_ON) {
+    setLoading(0.955, '合并静态模型…');
+    await new Promise((r) => setTimeout(r, 0));
+    try {
+      perf.batch = batchStatic([...Object.entries(areaGroups).map(([name, g]) => ({ name, container: g, objects: [g] })), { name: 'ship', container: scene, objects: shipObjs }]);
+    } catch (e) { console.error('合批出错', e); }
+  }
   await prewarm();
   setLoading(1, '准备好了');
   renderTodo();
@@ -154,11 +309,31 @@ async function boot() {
   if (at && SPAWNS[at]) start(at);
 }
 
+// ---------- 手机：双面透明材质只画一遍 ----------
+// three 对“透明 + 双面”的材质每帧要画两遍（先背面后正面），而且每一遍都把 material.needsUpdate 置一次，
+// 渲染器每帧都要重新核对一遍着色器参数（很费 CPU，还产生不少垃圾）。手机上这些都是薄玻璃、流苏、纱帘，画一遍看不出区别。
+function singlePassTransparent() {
+  let n = 0;
+  scene.traverse((o) => {
+    if (!o.material) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (m.transparent && m.side === THREE.DoubleSide && !m.forceSinglePass) { m.forceSinglePass = true; n++; }
+    }
+  });
+  perf.singlePass = n;
+}
+
 // ---------- 阴影投射者精简 ----------
 // 杯子、瓶子、餐具、小摆件的影子在 2cm 一个像素的阴影图上几乎看不出来，却每个都要多画一次。
 // 包围球半径 < 0.3m 的小物件（非骨骼角色）不再投影，接收阴影不变。
 function pruneShadowCasters() {
   let n = 0;
+  // 手机：角色的眼睛、眉毛、头发这些小骨骼部件也不投影（影子里根本分辨不出来，每个却要多画一次）
+  if (!HIGH) scene.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.castShadow) return;
+    const geo = o.geometry; if (!geo.boundingSphere) geo.computeBoundingSphere();
+    if (geo.boundingSphere.radius < 0.2) { o.castShadow = false; n++; }
+  });
   for (const g of Object.values(areaGroups)) g.traverse((o) => {
     if (!o.isMesh || !o.castShadow || o.isSkinnedMesh || o.isInstancedMesh) return;
     const geo = o.geometry; if (!geo) return;
@@ -275,6 +450,7 @@ function frame(dt, render = true) {
   for (const u of world.updaters) u(dt, time);
   if (render) {
     cullAreas();
+    updateBatches();
     updateLightPool(camera.position);
     updateShadow();
     renderer.render(scene, camera);
@@ -313,4 +489,4 @@ function step(sec = 1, fps = 30) {
 boot().catch((e) => { console.error(e); setLoading(1, '加载出错：' + e.message); });
 
 // 调试接口
-window.__cruise = { THREE, scene, camera, renderer, world, player, cam, actions, setMode, getMode, setNight, areaModules, areaGroups, step, perf, sceneTris, get avatar() { return avatar; }, spawn: (k) => start(k), teleport: (x, y, z) => actions.teleport(new V3(x, y, z)) };
+window.__cruise = { THREE, scene, camera, renderer, world, player, cam, actions, setMode, getMode, setNight, areaModules, areaGroups, step, perf, sceneTris, batchInfo, get avatar() { return avatar; }, spawn: (k) => start(k), teleport: (x, y, z) => actions.teleport(new V3(x, y, z)) };

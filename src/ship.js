@@ -617,7 +617,20 @@ function buildFlag() {
   let acc = 0;
   onUpdate((dt, t) => {
     acc += dt; if (!HIGH && acc < 1 / 20) return; acc = 0;
+    if (!HIGH && camera.position.distanceToSquared(f.position) > 70 * 70) return;   // 手机：离船尾旗很远时不飘（几个像素大，省掉每次重算法线）
     const a = geo.attributes.position;
+    if (!HIGH) {
+      // 手机：法线直接按波形求导算（不调 computeVertexNormals：每次要遍历所有三角形还会产生垃圾）
+      const pa = a.array, na = geo.attributes.normal.array;
+      for (let i = 0; i < a.count; i++) {
+        const x = base[i * 3], y = base[i * 3 + 1], u = x * 2.6 - t * 7, w = y * 3 + t * 5;
+        pa[i * 3 + 2] = Math.sin(u) * 0.11 * x + Math.sin(w) * 0.03 * x;
+        const dx = Math.cos(u) * 0.286 * x + Math.sin(u) * 0.11 + Math.sin(w) * 0.03, dy = Math.cos(w) * 0.09 * x, l = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+        na[i * 3] = -dx * l; na[i * 3 + 1] = -dy * l; na[i * 3 + 2] = l;
+      }
+      a.needsUpdate = true; geo.attributes.normal.needsUpdate = true;
+      return;
+    }
     for (let i = 0; i < a.count; i++) { const x = base[i * 3]; a.setZ(i, Math.sin(x * 2.6 - t * 7) * 0.11 * x + Math.sin(base[i * 3 + 1] * 3 + t * 5) * 0.03 * x); }
     a.needsUpdate = true; geo.computeVertexNormals();
   });
