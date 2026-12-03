@@ -8,7 +8,7 @@
 //   甲板摆设：躺椅（可以躺）、遮阳伞、灯串、绿植、救生圈、毛巾站、冰淇淋车、饮品车、NPC
 // ============================================================
 import {
-  THREE, V3, scene, camera, renderer, world, HIGH, IS_TOUCH, addBox, addMesh, addCollider, addInteract, pbr, mat,
+  THREE, V3, scene, camera, renderer, world, HIGH, IS_TOUCH, freezeTree, addBox, addMesh, addCollider, addInteract, pbr, mat,
   canvasTex, textTex, FONT, placeModel, onUpdate, onNight, pLight, boxGeo, planeGeo, scaleUV, clamp, lerp, damp,
   easeInOut, rand, pick, registerMode, setMode, getMode, smoothCam, snapCam, manager, colliderFromObject, movingCollider,
 } from '../core.js';
@@ -1708,12 +1708,21 @@ function buildNpcs() {
       const vis = areaOn && cy > 4.2 && d < (HIGH ? 80 : 55);
       n.a.root.visible = vis; n.vis = vis;
       const near = d < 14;
-      if (vis && near !== n.near) { n.near = near; for (const o of n.small) o.visible = near; }
+      if (vis && near !== n.near) {
+        n.near = near; for (const o of n.small) o.visible = near;
+        // 手机：14m 以外的 NPC 不投影（每个省一次阴影绘制、1 万多三角形）；进来时只恢复原来投影的
+        if (!HIGH) { if (!near) { n.cast = []; n.a.root.traverse((o) => { if (o.isMesh && o.castShadow) { n.cast.push(o); o.castShadow = false; } }); } else if (n.cast) { for (const o of n.cast) o.castShadow = true; n.cast = null; } }
+      }
       if (n.tick) n.tick(dt, t);
       if (vis) {
         n.acc = (n.acc || 0) + dt;
         const every = d < 25 ? 0 : d < 45 ? 1 / 20 : 1 / 12;
-        if (n.acc >= every) { n.a.update(n.acc, { speed: n.speed }); n.acc = 0; }
+        // 手机：14–25m 的隔帧更新（偶数帧；餐厅在奇数帧）
+        const skip = !HIGH && !near && every === 0 && (world.tick | 0) % 2 === 1;
+        const upd = !skip && n.acc >= every;
+        if (upd) { n.a.update(n.acc, { speed: n.speed }); n.acc = 0; }
+        // 手机：这一帧没更新动画、也没有别的逻辑在动它 → 整个人（含骨骼）跳过位置矩阵重算
+        freezeTree(n.a.root, !upd && !n.tick);
       } else n.acc = 0;
     }
     if (npcBoard) npcBoard.visible = cy > 4.2;

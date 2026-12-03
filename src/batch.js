@@ -231,8 +231,10 @@ function outerHidden(o, root) {
   return h;
 }
 const attached = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
-function hideOrig(o) { o.layers.mask = (o.layers.mask & ~(1 | CULLED)) | HIDE; }
-function showOrig(o) { if (o.layers.mask & HIDE) o.layers.mask = (o.layers.mask & ~HIDE) | (o.__cr ? CULLED : 1); }
+// o.__db：这个物体“画”的那一位（默认图层 0；lod.js 把被区域简化版代替的网格换到图层 27，由相机图层切换）
+const db = (o) => o.__db || 1;
+function hideOrig(o) { o.layers.mask = (o.layers.mask & ~(db(o) | CULLED)) | HIDE; }
+function showOrig(o) { if (o.layers.mask & HIDE) o.layers.mask = (o.layers.mask & ~HIDE) | (o.__cr ? CULLED : db(o)); }
 // ---------- 剔除原因：小物件太远（CR_SMALL）/ 在门洞视野外（CR_PORTAL），任何一个成立就挪到 CULLED 图层 ----------
 const CR_SMALL = 1, CR_PORTAL = 2;
 function setCull(o, bit, on) {
@@ -241,7 +243,8 @@ function setCull(o, bit, on) {
   o.__cr = n;
   const m = o.layers.mask;
   if (m & HIDE) return;                 // 在批里：拆批时 showOrig 会按 __cr 决定放哪层
-  if (n) { if (m & 1) { o.layers.mask = (m & ~1) | CULLED; stats.smallCull++; } } else if (m & CULLED) o.layers.mask = (m & ~CULLED) | 1;
+  const d = db(o);
+  if (n) { if (m & d) { o.layers.mask = (m & ~d) | CULLED; stats.smallCull++; } } else if (m & CULLED) o.layers.mask = (m & ~CULLED) | d;
 }
 
 // ---------- 候选判断 ----------
@@ -642,7 +645,7 @@ export function updateBatches() {
   const n = recs.length, per = Math.ceil(n / SLICES);
   for (let k = 0; k < per; k++) {
     const r = recs[cursor]; cursor = (cursor + 1) % n;
-    if (!r.dyn) checkRec(r);
+    if (!r.dyn && (HIGH || r.root.visible)) checkRec(r);   // 手机：整个区域被剔除时不查（看不见；重新显示后两帧内查到）；电脑画质照旧每个都查
   }
   // 2) 重建：每帧最多一个（阴影替身立刻，主画面批等它 1 秒没再变）
   //    每帧最多花 ~1.5ms（至少做一个），不会一下子卡一帧

@@ -99,7 +99,7 @@ function proceduralAvatar(o) {
     get current() { return onceState ? onceState.name : cur; },
     play(name, opt = {}) { cur = ({ sprint: 'run', sitDown: 'sit', standUp: 'idle', getUp: 'idle', land: 'idle', talk: 'idle', idleArms: 'idle', rail: 'idle', phone: 'idle', walkFormal: 'walk', carry: 'walk', interact: 'idle', pickUp: 'idle' })[name] || name; speedMul = opt.speed ?? 1; },
     once(name, opt = {}) { return new Promise((res) => { onceState = { name, t: 0, dur: opt.dur ?? 1.0, res }; }); },
-    attach(obj, where) { ({ handR, handL, head })[where].add(obj); return obj; },
+    attach(obj, where) { const p = ({ handR, handL, head })[where]; p.add(obj); showBones(p); return obj; },
     update(dt, o2 = {}) {
       const name = onceState ? onceState.name : cur;
       const sp = name === 'walk' || name === 'run' ? clamp((o2.speed ?? 3) / (name === 'run' ? 7 : 3.5), 0.4, 1.6) : 1;
@@ -294,7 +294,7 @@ function gltfAvatar(o) {
   const src = female ? BASE.bodies.female : BASE.bodies.male;
   const clips = BASE.clips[female ? 'female' : 'male'];
   const body = SkeletonUtils.clone(src.scene);
-  const root = new THREE.Group(); root.add(body);
+  const root = new THREE.Group(); root.add(body); root.userData.avatarRoot = true;
   body.traverse((c) => {
     if (c.isMesh) {
       c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false;
@@ -354,7 +354,7 @@ function gltfAvatar(o) {
         onceState = { name, t: 0, dur: Math.max(0.1, dur), res };
       });
     },
-    attach(obj, where) { ({ handR, handL, head: headSock })[where].add(obj); return obj; },
+    attach(obj, where) { const p = ({ handR, handL, head: headSock })[where]; p.add(obj); showBones(p); return obj; },
     update(dt, o2 = {}) {
       if (curAct && !onceState && (curName === 'walk' || curName === 'run' || curName === 'sprint')) {
         const sp = o2.speed ?? 0;
@@ -395,3 +395,7 @@ export function createAvatar(o = {}) {
   return proceduralAvatar(o);
 }
 export { proceduralAvatar };
+
+/** main.js 在手机上把“下面只有骨头”的骨骼分支设成 visible=false（渲染器就不用每帧遍历上千根骨头；骨骼矩阵照常更新）。
+ *  往手上 / 头上挂东西时，把这一路的骨头重新设成可见，挂的东西才画得出来 */
+export function showBones(o) { for (let p = o; p; p = p.parent) if (p.isBone && !p.visible) p.visible = true; }

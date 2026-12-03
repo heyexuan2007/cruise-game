@@ -9,7 +9,7 @@
 // ============================================================
 import {
   THREE, V3, scene, camera, renderer, world, HIGH, addCollider, addInteract, pbr, mat, canvasTex, textTex, loadGLTF, modelPath,
-  placeModel, onUpdate, onNight, pLight, interiorLights, boxGeo, planeGeo, clamp, lerp, damp, easeInOut, FONT, raycaster, smoothCam, movingCollider,
+  placeModel, onUpdate, onNight, getMode, freezeTree, pLight, interiorLights, boxGeo, planeGeo, clamp, lerp, damp, easeInOut, FONT, raycaster, smoothCam, movingCollider,
 } from '../core.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -19,6 +19,7 @@ import { check, toast, showMini, hideMini, openMenu } from '../ui.js';
 import { sfx } from '../audio.js';
 import { rebuildTouchButtons } from '../input.js';
 import { DECK, ROOMS } from '../layout.js';
+import { bakeLODGen, lodJob, lodWarmMeshes } from '../lod.js';
 
 // ---------- 尺寸 ----------
 const Y0 = DECK.d2;              // 地板 5
@@ -426,6 +427,38 @@ function splitGroups(g, mats) {
   return out;
 }
 
+// ---------- 手机：从餐厅外面（泳池甲板、船头、海上）看时的简化版 ----------
+// 隔着玻璃前墙看，整间餐厅原本要画 20 多个合并网格（每种贴图组合一个），手机上每次绘制都很贵。
+// 简化版把所有不透明的件合成两个网格（单面 / 双面各一个）：贴图换成颜色写进顶点（平铺的贴图取平均色，
+// 模型自己的贴图按顶点取色），粗糙度 / 金属度 / 自发光 / 接不接收阴影也写进顶点；法线贴图、清漆这些细节省掉。
+// 半径 < 6cm 的小件（刀叉、小食物）不进简化版。活动件（椅子、门、餐巾）照样跟着 MOV 动。
+const LOD = { meshes: [], full: [], on: null, verts: 0, force: undefined };   // on=null：启动预热时两套都画一遍（着色器按真实灯光编译好）
+const URLP_LOD = new URLSearchParams(location.search).get('rlod') !== '0';   // ?rlod=0 关闭（对比用）
+// 简化版在后台分帧做（见 lod.js 的 lodJob），做好之前一直用原样；材质先挂两个小网格让预热编译好
+function buildLOD(items, root, full) {
+  const list = items.filter((it) => !it.shadowOnly && !it.failed && !it.local);
+  for (const me of lodWarmMeshes(movPatchVS, 'restaurant-lod')) root.add(me);
+  lodJob('restaurant-lod', bakeLODGen(list, { name: 'restaurant-lod', patchVS: movPatchVS, minR: 0.06 }), (meshes) => {
+    if (!meshes || !meshes.length || !root.parent) return;
+    for (const me of meshes) { me.userData.noBatch = true; me.visible = !!LOD.on; root.add(me); me.updateMatrixWorld(true); LOD.meshes.push(me); LOD.verts += me.userData.verts; }
+    LOD.full.push(...full);
+  });
+}
+/** 手机：镜头在餐厅外面、离玻璃前墙 4m 以上 → 简化版；进来 / 走近玻璃 → 原样 */
+function lodWanted() {
+  if (!LOD.meshes.length) return false;
+  if (LOD.force !== undefined) return LOD.force;   // 调试：__restaurant.lod.force = true / false
+  const p = camera.position;
+  const inside = Math.abs(p.x) < XO + 0.3 && p.y > Y0 - 0.6 && p.y < YC + 0.3 && p.z > ZF - (LOD.on ? 3.6 : 4.0);
+  return !inside;
+}
+function setLOD(on) {
+  if (on === LOD.on) return;
+  LOD.on = on;
+  for (const m of LOD.meshes) m.visible = on;
+  for (const m of LOD.full) m.visible = !on;
+}
+
 // ---------- 阴影替身：材质平时不可见，只在阴影贴图渲染期间打开 ----------
 function shadowProxyMat() {
   const sm = renderer.shadowMap;
@@ -502,6 +535,7 @@ function bake(root, opt = {}) {
   for (const [k, list] of groups) if (k[0] === 'G' && list.length > 1) for (const it of list) signImgs.add(it.mat.map.image);
   const signAtlas = signImgs.size ? buildAtlas(signImgs, 16, false) : null;
   let nMesh = 0;
+  const made = [];
   const addMesh = (geos, mat, list, ro) => {
     const g = mergeGeometries(geos, false); geos.forEach((x) => x.dispose());
     if (!g) throw new Error('合并失败 ' + mat.name);
@@ -509,7 +543,7 @@ function bake(root, opt = {}) {
     const me = new THREE.Mesh(g, mat);
     me.receiveShadow = mat.name.startsWith('uber:') || list[0].recv; me.castShadow = false; // 顶点参数材质：接收与否在顶点里 me.renderOrder = ro ?? list[0].ro;
     me.matrixAutoUpdate = false; me.name = 'baked:' + (mat.name || mat.type);
-    root.add(me); nMesh++;
+    root.add(me); nMesh++; made.push(me);
     return me;
   };
   for (const [k, list0] of groups) {
@@ -556,6 +590,14 @@ function bake(root, opt = {}) {
     }
   }
 
+  if (opt.lod && !HIGH && URLP_LOD) {
+    try {
+      // 会被简化版替换的整件（不透明的合并网格）不进合批：切换时整件开关
+      const full = made.filter((me) => !me.material.transparent);
+      for (const me of full) me.userData.noBatch = true;
+      buildLOD(items, root, full);
+    } catch (e) { console.warn('餐厅简化版失败', e); }
+  }
   // 阴影替身（所有静态投影物 → 一个只有位置的网格）
   const failedSrc0 = new Set(items.filter((it) => it.failed).map((it) => it.src));
   // 和 main.js 的 pruneShadowCasters 同一规则：普通网格包围球半径 < 0.3 m 的小件本来就不投影（实例化的照旧投影）
@@ -2760,7 +2802,7 @@ export async function build() {
     for (const st of seats) if (st.hideNapkin) hideNapkin(st, true);
     // 吊灯 / 墙钟模型先等一会儿（一般早就下载好了），赶上的话一起合并；赶不上就以原网格挂上去
     await Promise.race([Promise.all(lateDecor), new Promise((r) => setTimeout(r, 1200))]);
-    const n = bake(S);
+    const n = bake(S, { lod: true });
     afterBake();
     // 互动
     addInteract({ x: 0, y: Y0, z: 34, r: 2, area: [ISLAND.x1 - 0.3, ISLAND.x2 + 0.3, 32.4, 34.95], label: '取餐 · 自助餐台', action: openBuffet, when: () => !meal.active });
@@ -2768,10 +2810,49 @@ export async function build() {
     // 整个区域被隐藏（玩家不在附近）时只跑必要的：NPC 动画/门/烛光都跳过；吃饭流程进行中照常更新
     const shown = () => { for (let p = S.parent; p; p = p.parent) if (!p.visible) return false; return true; };
     // 门每帧都要更新（门扇碰撞盒跟着门走：区域隐藏时也不能把门口堵死）
-    onUpdate((dt, t) => { try { updateDoors(dt); const vis = shown(); if (!vis && !meal.active) return; updateNPCs(dt, t); updateMeal(dt); updateFx(dt, t); } catch (e) { if (!build._err) { build._err = 1; console.warn('餐厅更新', e); } } });
+    // 手机：镜头在餐厅外面时换简化版、客人和服务员不投影（影子落在餐厅里，隔着玻璃几乎看不出），
+    // 离玻璃 6m 以外 NPC 动画隔帧更新（累计时间，和泳池、运动甲板错开帧）
+    const roots = [chef.a, waiter.a, ...npcs.map((n) => n.a)].filter(Boolean).map((a) => a.root).concat([waiter.tray, waiter.pitcher].filter(Boolean));
+    const casters = [];   // 出去时正在投影的（进来时只恢复这些）
+    let outside = false, accDt = 0, frozen = false;
+    const farHidden = new Set(), _npcW = new V3();
+    const freezeNPC = (f) => { if (f === frozen) return; frozen = f; for (const r of roots) freezeTree(r, f); freezeTree(chef.apron, f); };
+    onUpdate((dt, t) => {
+      try {
+        updateDoors(dt);
+        const vis = shown();
+        if (!HIGH && getMode() !== 'loading' && getMode() !== 'intro') {   // 启动预热前后不切（预热时两套都要画到）
+          const o = vis && !meal.active && lodWanted();
+          setLOD(o);
+          if (o !== outside) {
+            outside = o;
+            if (o) { casters.length = 0; for (const r of roots) r.traverse((m) => { if (m.isMesh && m.castShadow) { casters.push(m); m.castShadow = false; } }); } else for (const m of casters) m.castShadow = true;
+          }
+        }
+        // 手机：在外面、离得 40m 以上的客人 / 服务员 / 厨师干脆不画（隔着玻璃只有几个像素高，每人一次蒙皮绘制）
+        if (!HIGH) {
+          const cp = camera.position;
+          for (let i = 0; i < roots.length; i++) {
+            const r = roots[i]; if (!r.parent) continue;
+            _npcW.setFromMatrixPosition(r.matrixWorld);
+            const far = outside && _npcW.distanceToSquared(cp) > 1600;
+            if (far && r.visible) { r.visible = false; farHidden.add(r); } else if (!far && farHidden.has(r)) { r.visible = true; farHidden.delete(r); }
+          }
+        }
+        if (!vis && !meal.active) return;
+        if (outside && camera.position.z < ZF - 6) {
+          accDt += dt;
+          // 不更新的这一帧 NPC 一点没动：整棵（含骨骼）跳过位置矩阵重算
+          if ((world.tick | 0) % 2 !== 1) { updateMeal(dt); freezeNPC(true); return; }
+          dt = Math.min(accDt, 0.1); accDt = 0;
+        } else accDt = 0;
+        freezeNPC(false);
+        updateNPCs(dt, t); updateMeal(dt); updateFx(dt, t);
+      } catch (e) { if (!build._err) { build._err = 1; console.warn('餐厅更新', e); } }
+    });
     if (waiter.a) waiterLoop();
     window.__restaurant = {
-      meal, seats, openBuffet, NAV, NAVB, findPath, navFree, movers, drink: (c = 0xf7a21b) => drink(c), startMeal: (i = 3) => startMeal(DISHES[i]), leave: () => leaveTable(false), waiter, chef, DISHES, baked: n, npcs, MOV,
+      meal, seats, openBuffet, NAV, NAVB, findPath, navFree, movers, drink: (c = 0xf7a21b) => drink(c), startMeal: (i = 3) => startMeal(DISHES[i]), leave: () => leaveTable(false), waiter, chef, DISHES, baked: n, npcs, MOV, lod: LOD,
       // 热重载（测试用）：await __restaurant.reload()
       async reload() { dispose(); const m = await import('./restaurant.js?v=' + Date.now()); await m.build(); return window.__restaurant; },
     };

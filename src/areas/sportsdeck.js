@@ -7,7 +7,7 @@
 //   烟囱（白色 + 红/藏青色带、椭圆、后倾、顶部排烟）、乒乓球桌、躺椅、花坛
 // ============================================================
 import {
-  THREE, V3, scene, camera, world, HIGH, IS_TOUCH, addBox, addMesh, addCollider, planeGeo, boxGeo, canvasTex, textTex,
+  THREE, V3, scene, camera, world, HIGH, IS_TOUCH, freezeTree, addBox, addMesh, addCollider, planeGeo, boxGeo, canvasTex, textTex,
   pbr, mat, placeModel, addInteract, registerMode, setMode, getMode, smoothCam, snapCam, camLook, onUpdate, onNight,
   pLight, renderer, clamp, lerp, damp, easeInOut, smoothstep, rand, pick, FONT, movingCollider,
 } from '../core.js';
@@ -1999,7 +1999,9 @@ export async function build() {
 
   // 每帧：区域被剔除（镜头不在附近）时不做 NPC/烟/球网；镜头远时 NPC 降频
   const shown = () => { const r = baller.a && baller.a.root; return !r || !r.parent || r.parent.visible; };
-  let npcAcc = 0;
+  let npcAcc = 0, sdBelow = false, sdRoots = null;
+  const sdFar = new Set(), _sdW = new V3();
+  const sdCasters = [];
   const courtC = new V3(CX, Y, (FZ1 + FZ2) / 2);
   onUpdate((dt, t) => {
     updateHold(dt);
@@ -2011,8 +2013,29 @@ export async function build() {
       if (h.net.amp > 0.002 || far < 30 || md === 'hoop') updateNet(h, dt, t);
       if (h.shake) h.shake = Math.max(0, h.shake - dt * 3);
     }
+    // 手机：镜头在 3 层甲板以下（2 层泳池甲板 / 餐厅里抬头看）：NPC 不投影（影子落在 3 层地面上，从下面看不到），
+    // 动画隔帧更新（和餐厅、泳池远处的 NPC 错开帧）
+    const below = !HIGH && !mine && camera.position.y < Y - 0.3;
+    if (!HIGH && !sdRoots) sdRoots = [baller.a && baller.a.root, baller.ball, ...spectators.map((x) => x.root)].filter(Boolean);   // 只建一次（每帧不分配）
+    if (below !== sdBelow) {
+      sdBelow = below;
+      if (below) { sdCasters.length = 0; for (const r of sdRoots) if (r) r.traverse((o) => { if (o.isMesh && o.castShadow) { sdCasters.push(o); o.castShadow = false; } }); } else for (const o of sdCasters) o.castShadow = true;
+    }
+    // 手机：从下面看时，离镜头 40m 以上的人（只露出一点点）不画
+    if (sdRoots) {
+      const cp = camera.position;
+      for (let i = 0; i < sdRoots.length; i++) {
+        const r = sdRoots[i]; if (!r.parent) continue;
+        _sdW.setFromMatrixPosition(r.matrixWorld);
+        const far = below && _sdW.distanceToSquared(cp) > 1600;
+        if (far && r.visible) { r.visible = false; sdFar.add(r); } else if (!far && sdFar.has(r)) { r.visible = true; sdFar.delete(r); }
+      }
+    }
     npcAcc += dt;
-    if (far < 45 || mine || npcAcc > 0.12) {
+    const sdUpd = below ? ((world.tick | 0) % 2 === 0 || npcAcc > 0.12) : (far < 45 || mine || npcAcc > 0.12);
+    // 手机：这一帧 NPC 没更新 → 整个人（含骨骼）跳过位置矩阵重算
+    if (sdRoots) for (let i = 0; i < sdRoots.length; i++) freezeTree(sdRoots[i], !sdUpd);
+    if (sdUpd) {
       const d = npcAcc; npcAcc = 0;
       try { updateBaller(d, t); } catch (e) { /* NPC 出错不影响玩家 */ }
       for (const n of spectators) n.update(d, t);
@@ -2029,13 +2052,13 @@ function buildSpectators() {
   scene.add(dyn(noEyeShadow(a).root)); a.play('sitTalk');
   seatNPC(a, new V3(-2.35 + 0.05, Y + 0.46, 34.0), Math.PI / 2);
   addCollider(-2.1, -1.55, Y, Y + 1.2, 33.72, 34.28);   // 伸出长凳的腿：玩家不会从她腿上穿过去
-  spectators.push({ update: (dt) => a.update(dt, { speed: 0 }) });
+  spectators.push({ root: a.root, update: (dt) => a.update(dt, { speed: 0 }) });
   // 滑梯塔下的救生员
   const g = createAvatar({ shirt: 0xd8262e, pants: 0xf2c94c, hairStyle: 'SimpleParted', cap: 0xd8262e, skin: 0xf2c9a0, shoes: 0x222222 });
   scene.add(dyn(noEyeShadow(g).root)); g.root.position.set(TC.x + 2.6, Y, TC.z - 1.9); g.root.rotation.y = 0.9; g.play('idleArms');
   addCollider(TC.x + 2.6 - NPC_R, TC.x + 2.6 + NPC_R, Y, Y + 1.8, TC.z - 1.9 - NPC_R, TC.z - 1.9 + NPC_R);   // 站着不动的救生员：玩家穿不过去
   let wt = 3;
-  spectators.push({ update: (dt) => {
+  spectators.push({ root: g.root, update: (dt) => {
     g.update(dt, { speed: 0 });
     wt -= dt;
     if (wt < 0) { wt = rand(6, 11); if (Math.hypot(player.pos.x - g.root.position.x, player.pos.z - g.root.position.z) < 6 && getMode() === 'walk') { g.play('wave'); setTimeout(() => g.play('idleArms'), 1800); } }

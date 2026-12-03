@@ -164,6 +164,22 @@ export function colliderFromObject(obj, shrink = 0) {
  * 返回 { box, enabled }；把 enabled 设为 false 可临时关掉（比如 NPC 坐下后）。
  */
 const _dv = new V3();
+// ---------- 手机：这一帧没动的人整个“冻住” ----------
+// 动画隔帧更新的 NPC，在不更新的那一帧里骨骼、位置都没变：整棵子树跳过位置矩阵重算，骨骼矩阵也不重算、不重新上传骨骼贴图。
+// freezeTree(root, true/false)；子树里的骨骼网格列表第一次用时缓存。桌面画质不用。
+if (!HIGH) {
+  const su = THREE.Skeleton.prototype.update;
+  THREE.Skeleton.prototype.update = function () { if (this.__frozen && this.__done) return; this.__done = true; su.call(this); };
+}
+export function freezeTree(root, f) {
+  if (!root || HIGH) return;
+  f = !!f;
+  if (root.matrixWorldAutoUpdate === !f) return;
+  root.matrixWorldAutoUpdate = !f;
+  let sk = root.userData.__skel;
+  if (!sk) { sk = root.userData.__skel = []; root.traverse((o) => { if (o.isSkinnedMesh && o.skeleton && !sk.includes(o.skeleton)) sk.push(o.skeleton); }); }
+  for (const s of sk) s.__frozen = f;
+}
 export function movingCollider(obj, r = 0.28, h = 1.75) {
   const box = new THREE.Box3(new V3(1e9, 1e9, 1e9), new V3(1e9, 1e9, 1e9));
   world.colliders.push(box);

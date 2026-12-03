@@ -17,6 +17,7 @@ import { initPlayer, player, cam, actions, avatar } from './player.js';
 import { loadCharacterBase } from './avatar.js';
 import { ROOMS, CEIL, POOL } from './layout.js';
 import { BATCH_ON, batchStatic, updateBatches, batchInfo, occlusionCull, setFarDetail } from './batch.js';
+import { areaLOD, runLodJobs, lodPending, lodStats } from './lod.js';
 
 const ALL_AREAS = ['bar', 'snooker', 'cabins', 'restaurant', 'pooldeck', 'sportsdeck'];
 export const AREAS = URLP.get('only') ? URLP.get('only').split(',').filter((a) => ALL_AREAS.includes(a)) : ALL_AREAS;
@@ -187,6 +188,10 @@ function edgeOcc(o, p, ye, ze, toPos, yMin, hw = 13.9) {
   gate(o, 0, -1, 0, yMin);                                                      // 整个在下面那层的天花以上
 }
 const UPPER = { pooldeck: 1, sportsdeck: 1, restaurant: 1 };
+// 手机：位置矩阵按需更新（见 freezeStatic）。?mw=0 关闭（对比用）
+const MW_SKIP = !HIGH && URLP.get('mw') !== '0';
+let mwReady = false;
+let sdLOD = null;
 function cullAreas() {
   const p = camera.position;
   const zone = HIGH ? -1 : d1Zone(p);
@@ -208,8 +213,21 @@ function cullAreas() {
           gate(o, 0, 1, 0, -9.55); gate(o, 0, 0, -1, 10.25); gate(o, 1, 0, 0, -13.6); gate(o, -1, 0, 0, -13.6); }
       }
     }
-    areaGroups[a].visible = v;
-    if (!HIGH && v) occlusionCull(areaGroups[a], o.g, o.nG, o.p, o.nP);
+    const g = areaGroups[a];
+    g.visible = v;
+    if (MW_SKIP && mwReady) {
+      // 手机：藏起来的区域整组不算位置矩阵（酒吧/球房/客房加起来近 2000 个节点、几百根骨头）；重新显示的这一帧整组补算一次
+      if (!v) g.matrixWorldAutoUpdate = false;
+      else if (!g.matrixWorldAutoUpdate) { g.matrixWorldAutoUpdate = true; g.updateMatrixWorld(true); }
+    }
+    if (!HIGH && v) occlusionCull(g, o.g, o.nG, o.p, o.nP);
+  }
+  // 运动甲板简化版：只在人站在 2 层（脚 < 5.4m，一上楼梯就切回原样）、镜头明显在 3 层甲板面以下（< 8.8m，回差 0.3m）、
+  // 不在滑梯 / 投篮模式时用。走楼梯上去、滑梯滑下来时镜头离 3 层很近，一律用原样
+  if (sdLOD && mwReady) {
+    sdLOD.check();
+    const md = getMode(), fy = player.pos ? player.pos.y : 0;
+    sdLOD.set(areaGroups.sportsdeck.visible && md !== 'slide' && md !== 'hoop' && fy < 5.4 && p.y < (sdLOD.on ? 9.1 : 8.8));
   }
 }
 
@@ -296,8 +314,16 @@ async function boot() {
     try {
       perf.batch = batchStatic([...Object.entries(areaGroups).map(([name, g]) => ({ name, container: g, objects: [g] })), { name: 'ship', container: scene, objects: shipObjs }]);
     } catch (e) { console.error('合批出错', e); }
+    // 手机：从 2 层（泳池甲板）抬头看 3 层运动甲板时用的简化版（30 次左右绘制 → 2 次）
+    if (areaGroups.sportsdeck && URLP.get('slod') !== '0') {
+      try { const t0 = performance.now(); sdLOD = areaLOD(areaGroups.sportsdeck, { name: 'sportsdeck-lod', shadowCam: sun.shadow.camera }); perf.sdLOD = sdLOD && { srcs: sdLOD.srcs, collectMs: Math.round(performance.now() - t0) }; } catch (e) { console.warn('运动甲板简化版失败', e); sdLOD = null; }
+    }
   }
-  await prewarm();
+  { const t0 = performance.now(); await prewarm(); perf.prewarmMs = Math.round(performance.now() - t0); }
+  // 预热用的简化版材质小网格：编译完就拿掉
+  { const warm = []; scene.traverse((o) => { if (o.userData.lodWarm) warm.push(o); }); for (const o of warm) { o.removeFromParent(); o.geometry.dispose(); } }
+  perf.lodStats = lodStats;
+  if (MW_SKIP) freezeStatic();
   setLoading(1, '准备好了');
   renderTodo();
   if (URLP.get('night') === '1') setNight(true);
@@ -345,12 +371,46 @@ function pruneShadowCasters() {
   perf.shadowPruned = n;
 }
 
+// ---------- 手机：位置矩阵按需更新 ----------
+// three 每帧 scene.updateMatrixWorld()：根节点开着 matrixAutoUpdate，会强制整棵树（3000 多个节点，含看不见的区域和上千根骨头）全部重算。
+// 场景根和各区域组都在原点、从来不动：关掉它们的自动更新，子节点就只在自己动了（matrixAutoUpdate 的节点每帧照算）时才重算；
+// 藏起来的区域整组跳过（cullAreas 里）。先整树算一遍，保证 matrixAutoUpdate=false 的物体（合并网格等）矩阵是对的。
+function freezeStatic() {
+  scene.updateMatrixWorld(true);
+  scene.matrixAutoUpdate = false;
+  for (const g of Object.values(areaGroups)) { g.updateMatrix(); g.matrixAutoUpdate = false; }
+  mwReady = true;
+  // 骨骼分支下面只有骨头（腿、手指、脸……）：设成不可见，渲染器投影 / 阴影两遍都不用逐根遍历（骨骼矩阵更新不看 visible）
+  const only = new Map();
+  const onlyBones = (o) => { let r = only.get(o); if (r === undefined) { r = o.isBone && o.children.every(onlyBones); only.set(o, r); } return r; };
+  let hid = 0;
+  scene.traverse((o) => { if (o.isBone && o.visible && onlyBones(o) && !(o.parent && o.parent.isBone && onlyBones(o.parent))) { o.visible = false; hid++; } });
+  perf.bonesHidden = hid;
+  // 角色的骨骼网格原本关着视锥剔除（frustumCulled=false：动作幅度大时包围球不准），背后、远处看不见的人也每帧都画、都蒙皮。
+  // 手机：包围球 = 以角色根节点上方 0.9m 为心、半径 1.7m 的球（站、坐、躺、伸手都在里面），换算到网格自己的坐标里，打开视锥剔除
+  let fc = 0;
+  const _w = new V3(), _m = new THREE.Matrix4(), _s = new V3();
+  scene.traverse((o) => {
+    if (!o.isSkinnedMesh || o.frustumCulled) return;
+    let r = o.parent; while (r && !r.userData.avatarRoot) r = r.parent;
+    if (!r) return;
+    r.updateMatrixWorld(true);
+    r.getWorldPosition(_w); r.getWorldScale(_s); _w.y += 0.9 * _s.y;
+    _m.copy(o.matrixWorld).invert(); _w.applyMatrix4(_m);
+    o.getWorldScale(_s);
+    o.boundingSphere = new THREE.Sphere(_w.clone(), 1.7 / Math.max(1e-6, Math.min(_s.x, _s.y, _s.z)));   // 世界里至少 1.7m
+    o.frustumCulled = true; fc++;
+  });
+  perf.skinCulled = fc;
+}
+
 // ---------- 预热：避免游戏中第一次看到某处时才编译着色器 / 上传贴图而卡顿 ----------
 const TEX_KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap', 'bumpMap', 'clearcoatNormalMap', 'transmissionMap'];
 async function prewarm() {
   setLoading(0.96, '预热画面…');
   const yieldUI = () => new Promise((r) => setTimeout(r, 0));
   for (const g of Object.values(areaGroups)) g.visible = true;
+  if (!HIGH) camera.layers.enable(26);   // 简化版（图层 26）也一起画，着色器按真实灯光编译好
   // 1) 贴图全部上传到显卡
   const seen = new Set();
   scene.traverse((o) => {
@@ -375,7 +435,7 @@ async function prewarm() {
     await yieldUI();
   }
   // 4) 夜晚也预热一遍：切夜景会换环境贴图、开夜灯，很多材质要重新编译，不预热的话第一次睡觉切夜晚会冻住十几秒
-  if (!HIGH) { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); renderer.shadowMap.autoUpdate = oldShadow; return; } // 手机：不预热夜景（多一套着色器和夜灯会吃内存），第一次切夜晚会稍卡
+  if (!HIGH) { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); renderer.shadowMap.autoUpdate = oldShadow; camera.layers.disable(26); return; } // 手机：不预热夜景（多一套着色器和夜灯会吃内存），第一次切夜晚会稍卡
   setLoading(0.98, '预热夜景…');
   setNight(true);
   await yieldUI();
@@ -445,9 +505,12 @@ function adaptRes(rdt) {
 }
 function frame(dt, render = true) {
   time += dt;
+  world.tick = (world.tick | 0) + 1;   // 帧计数：各区域把“隔帧更新”错开到不同帧
   const m = modes[getMode()];
   if (m && m.update) m.update(dt, time);
   for (const u of world.updaters) u(dt, time);
+  // 手机：远景简化版在后台分帧制作。加载中不做；标题界面每帧 8ms；进游戏后每帧 1.5ms（几十帧做完）
+  if (!HIGH && lodPending()) { const md = getMode(); if (md !== 'loading') runLodJobs(md === 'intro' ? 8 : 1.5); }
   if (render) {
     cullAreas();
     updateBatches();
@@ -489,4 +552,4 @@ function step(sec = 1, fps = 30) {
 boot().catch((e) => { console.error(e); setLoading(1, '加载出错：' + e.message); });
 
 // 调试接口
-window.__cruise = { THREE, scene, camera, renderer, world, player, cam, actions, setMode, getMode, setNight, areaModules, areaGroups, step, perf, sceneTris, batchInfo, get avatar() { return avatar; }, spawn: (k) => start(k), teleport: (x, y, z) => actions.teleport(new V3(x, y, z)) };
+window.__cruise = { THREE, scene, camera, renderer, world, player, cam, actions, setMode, getMode, setNight, areaModules, areaGroups, step, perf, sceneTris, batchInfo, lodPending, get avatar() { return avatar; }, spawn: (k) => start(k), teleport: (x, y, z) => actions.teleport(new V3(x, y, z)) };
